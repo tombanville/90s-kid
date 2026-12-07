@@ -13,6 +13,14 @@ const LONG_PRESS := 0.45
 const SAVE_PATH := "user://save_slot.json"
 const AUTO_PATH := "user://autosave.json"
 const ALEX_START := Vector2(48, 84)
+## Alex sprite atlas (built by sprites/tools/build_sprites.py): idle + walk cycles.
+const ALEX_SHEET := "res://art/alex_sheet.png"
+const ALEX_META := "res://art/alex_sheet.json"
+## Displayed figure height at the back / front of the walkable floor, matched to the
+## approved round-4 in-room composite (about 500 px tall with feet on the rug).
+const ALEX_H_FAR := 420.0
+const ALEX_H_NEAR := 530.0
+const IDLE_TURN_DELAY := 4.0  # seconds standing in profile/back before facing the camera
 
 const ITEM_ICONS := {
 	"walkman": "res://art/walkman.png", "remote": "res://art/remote.png",
@@ -47,7 +55,11 @@ var inv_press_time := 0.0
 
 var bg: TextureRect
 var overlay: Control
-var alex: Sprite2D
+var alex: AnimatedSprite2D
+var alex_fig_h := 530.0
+var alex_dir := "down"
+var alex_walking := false
+var idle_time := 0.0
 var walk_tween: Tween
 var status_label: Label
 var bar: Panel
@@ -100,7 +112,7 @@ func _build_theme() -> void:
 func _build_scene() -> void:
 	size = Vector2(W, SCENE_H + BAR_H)
 	bg = TextureRect.new()
-	bg.texture = load("res://art/bg.jpg")
+	bg.texture = load("res://art/bg.png")
 	bg.position = Vector2.ZERO
 	bg.size = Vector2(W, SCENE_H)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -115,11 +127,7 @@ func _build_scene() -> void:
 	overlay.draw.connect(_draw_overlay)
 	add_child(overlay)
 
-	alex = Sprite2D.new()
-	alex.texture = load("res://art/alex.png")
-	alex.centered = false
-	var ts: Vector2 = alex.texture.get_size()
-	alex.offset = Vector2(-ts.x / 2.0, -ts.y)  # feet at origin
+	alex = _build_alex()
 	add_child(alex)
 	_place_alex(_pct(ALEX_START))
 
@@ -311,29 +319,114 @@ func _clamp_floor(p: Vector2) -> Vector2:
 	return Vector2(clampf(p.x, 40.0, W - 40.0), clampf(p.y, SCENE_H * FLOOR_MIN, SCENE_H * FLOOR_MAX))
 
 
+func _build_alex() -> AnimatedSprite2D:
+	var spr := AnimatedSprite2D.new()
+	var sheet: Texture2D = load(ALEX_SHEET)
+	var meta = JSON.parse_string(FileAccess.get_file_as_string(ALEX_META))
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	var feet := Vector2(64, 548)
+	if typeof(meta) == TYPE_DICTIONARY:
+		feet = Vector2(meta["feet"][0], meta["feet"][1])
+		alex_fig_h = float(meta["figure_h"])
+		var rects: Array = meta["rects"]
+		for anim_name in meta["anims"]:
+			frames.add_animation(anim_name)
+			frames.set_animation_loop(anim_name, true)
+			frames.set_animation_speed(anim_name, float(meta["fps"].get(anim_name, 8.0)))
+			for idx in meta["anims"][anim_name]:
+				var r: Array = rects[int(idx)]
+				var at := AtlasTexture.new()
+				at.atlas = sheet
+				at.region = Rect2(r[0], r[1], r[2], r[3])
+				frames.add_frame(anim_name, at)
+	spr.sprite_frames = frames
+	spr.centered = false
+	spr.offset = -feet  # feet at origin
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	# soft contact shadow on the floor, drawn behind him
+	var sh := Sprite2D.new()
+	sh.texture = load("res://art/alex_shadow.png")
+	sh.show_behind_parent = true
+	sh.scale = Vector2(1.35, 1.2)
+	sh.position = Vector2(0, -4)
+	spr.add_child(sh)
+	if frames.has_animation("idle_down"):
+		spr.play("idle_down")
+	return spr
+
+
+## Displayed height of Alex's figure in scene pixels.
+func _alex_height() -> float:
+	return alex_fig_h * alex.scale.y
+
+
+func _set_alex_anim(anim_name: String) -> void:
+	if alex.sprite_frames and alex.sprite_frames.has_animation(anim_name) and alex.animation != anim_name:
+		alex.play(anim_name)
+
+
+## Turn Alex to face a direction ("left", "right", "up", "down") while standing.
+func _face(dir: String) -> void:
+	alex_dir = dir
+	idle_time = 0.0
+	if not alex_walking:
+		_set_alex_anim("idle_" + dir)
+
+
+func _face_point(x: float) -> void:
+	if absf(x - alex.position.x) > 4.0:
+		_face("left" if x < alex.position.x else "right")
+
+
+func _dir_for(v: Vector2) -> String:
+	# Mostly horizontal travel uses the profile walk; the floor is shallow, so
+	# only clearly vertical moves use the front/back cycles.
+	if absf(v.x) >= absf(v.y) * 0.9:
+		return "left" if v.x < 0.0 else "right"
+	return "up" if v.y < 0.0 else "down"
+
+
 func _place_alex(p: Vector2) -> void:
 	alex.position = p
 	var t := clampf((p.y - SCENE_H * FLOOR_MIN) / (SCENE_H * (FLOOR_MAX - FLOOR_MIN)), 0.0, 1.0)
-	var target_h := lerpf(300.0, 380.0, t)
-	var s := target_h / alex.texture.get_size().y
+	var target_h := lerpf(ALEX_H_FAR, ALEX_H_NEAR, t)
+	var s := target_h / alex_fig_h
 	alex.scale = Vector2(s, s)
+	if alex_walking:
+		# keep the feet from sliding: one 8-frame profile cycle covers two steps (~0.84 x height)
+		var h := _alex_height()
+		if alex_dir == "left" or alex_dir == "right":
+			alex.speed_scale = (8.0 * WALK_SPEED / (0.84 * h)) / 10.0
+		else:
+			alex.speed_scale = 1.0
 
 
 func _walk_to(target: Vector2, then: Callable = Callable()) -> void:
 	target = _clamp_floor(target)
 	if walk_tween and walk_tween.is_valid():
 		walk_tween.kill()
-	if absf(target.x - alex.position.x) > 4.0:
-		alex.flip_h = target.x < alex.position.x
 	var dist := alex.position.distance_to(target)
 	if dist < 6.0:
+		_end_walk()
 		if then.is_valid():
 			then.call()
 		return
+	alex_dir = _dir_for(target - alex.position)
+	alex_walking = true
+	_set_alex_anim("walk_" + alex_dir)
 	walk_tween = create_tween()
 	walk_tween.tween_method(_place_alex, alex.position, target, dist / WALK_SPEED)
+	walk_tween.tween_callback(_end_walk)
 	if then.is_valid():
 		walk_tween.tween_callback(then)
+
+
+func _end_walk() -> void:
+	alex_walking = false
+	alex.speed_scale = 1.0
+	idle_time = 0.0
+	_set_alex_anim("idle_" + alex_dir)
 
 
 func _hotspot_name(h: Dictionary) -> String:
@@ -344,6 +437,10 @@ func _hotspot_name(h: Dictionary) -> String:
 
 func _process(delta: float) -> void:
 	time_acc += delta
+	if not alex_walking and alex_dir != "down":
+		idle_time += delta
+		if idle_time > IDLE_TURN_DELAY and not in_dialogue:
+			_face("down")
 	if press_active and not long_fired and _now() - press_time > LONG_PRESS:
 		long_fired = true
 		_on_scene_tap(press_pos, true)
@@ -413,7 +510,7 @@ func _on_scene_tap(pos: Vector2, long_press: bool) -> void:
 	if v == "look":
 		# Looking doesn't need a walk; just turn toward it.
 		var cx: float = _rect_px(h["rect_pct"]).get_center().x
-		alex.flip_h = cx < alex.position.x
+		_face_point(cx)
 		_play(logic.act("look", hid))
 		return
 	_go_and(h, func(): _play(logic.act(v, hid)))
@@ -603,8 +700,11 @@ func _new_game() -> void:
 	selected_item = ""
 	verb = "smart"
 	_refresh_verbs()
+	if walk_tween and walk_tween.is_valid():
+		walk_tween.kill()
+	alex_walking = false
 	_place_alex(_pct(ALEX_START))
-	alex.flip_h = false
+	_face("down")
 	_play(logic.cutscene_events("intro"))
 
 
@@ -718,7 +818,7 @@ func _draw_overlay() -> void:
 		if logic.is_visible(th):
 			tp = _rect_px(th["rect_pct"]).position + Vector2(10, -6)
 		else:
-			tp = alex.position + Vector2(30, -alex.texture.get_size().y * alex.scale.y * 0.55)
+			tp = alex.position + Vector2(30, -_alex_height() * 0.55)
 		overlay.draw_string(ThemeDB.fallback_font, tp, "beep!", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 0.6))
 	# --- debug rectangles
 	if debug_on:

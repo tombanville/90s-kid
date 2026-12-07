@@ -46,10 +46,10 @@ tests/               headless tests (logic walkthrough + UI smoke)
 Everything the player reads or does is in `data/bedroom.json`. Change a line's text, a hotspot rect (percent of the 16:9 scene), a condition or a combine and re-run. No code changes needed. The condition syntax is documented in `meta.condition_dsl`.
 
 ## Swapping in final art
-- **Background**: replace `art/bg.jpg` with the final 16:9 plate (1280x720 or larger; it's scaled to fit). Keep the same camera and layout. Otherwise, adjust the `rect_pct` / `walk_to_pct` values in `data/bedroom.json` with the debug overlay on.
+- **Background**: replace `art/bg.png` with the final 16:9 plate (1280x720 or larger; it's scaled to fit). Keep the same camera and layout. Otherwise, adjust the `rect_pct` / `walk_to_pct` values in `data/bedroom.json` with the debug overlay on.
 - **Door & closet**: the placeholder art doesn't show them, so `main.gd` draws translucent overlays (`_draw_overlay`, "door" and "closet" sections). Once they're painted into the plate, delete or soften those blocks. Keep the open-closet, magazine-under-door and window-open overlays, or replace them with sprites.
 - **Props not in the art** (Walkman, Tamagotchi, remote, knife, Game Boy, screwdriver, hanger) are drawn from `art/*.png` at their hotspot while visible (`WORLD_SPRITES` in `main.gd`). If you paint them into the plate, remove them from that list. Then add a "taken" patch sprite so they vanish when picked up.
-- **Alex**: replace `art/alex.png` (transparent PNG, feet at the bottom edge, facing right or front). Height on screen is set in `_place_alex` (300–380 px by depth).
+- **Alex**: `art/alex_sheet.png` + `art/alex_sheet.json` hold his idle and walk cycles (built by `sprites/tools/build_sprites.py` in the workspace). Height on screen is set by `ALEX_H_FAR` / `ALEX_H_NEAR` in `main.gd` (420–530 px by depth).
 - **Item icons**: replace any `art/<item_id>.png` (square-ish transparent PNG, ~160 px).
 
 ## Running the tests (PC)
