@@ -1,0 +1,4340 @@
+{
+  "meta": {
+    "scene_id": "scene1_bedroom",
+    "title": "Alex's Bedroom",
+    "game": "90's Kid",
+    "aspect_ratio": "16:9",
+    "reference_image": "refs/bedroom-clean-posters.jpg",
+    "reference_resolution": {
+      "w": 1500,
+      "h": 844
+    },
+    "target_play_minutes": [
+      8,
+      12
+    ],
+    "script_doc": "scene1-bedroom/script.md",
+    "condition_dsl": "true | flag.X | !flag.X | flag.X == N | flag.X >= N | has.ITEM | !has.ITEM | item.ITEM == STATE | examined.HOTSPOT | && || (). First matching entry in a list wins.",
+    "exit_condition": "(flag.door_unlocked || flag.window_open) && flag.walkman_powered && has.walkman"
+  },
+  "layout_notes": {
+    "door": "Left wall, far-left of the 16:9 frame, immediately left of the nightstand. Final plate must add a closed 90s hollow-core door with a visible 1-inch bottom gap and a sliver of hallway light. Nudge the nightstand/bed group a few percent right if needed. Rect x 0-8, y 12-72. Walk-to (12, 80).",
+    "closet": "Back wall between the desk and the window (the segment that currently holds the mountain painting). 90s bi-fold louvered doors; hang the painting on the upper closet door. Rect x 66-77, y 16-68. Walk-to (70, 76).",
+    "final_plate_additions": [
+      "Door on the left wall as above.",
+      "Closet bi-folds between desk and window, painting hung on the upper door.",
+      "Walkman on the left nightstand, right of the purple lava lamp (see refs/key-objects-sheet.jpg).",
+      "Tamagotchi on the plaid bedspread, just below and right of the rocket pillow.",
+      "TV remote on the desk, left of the CRT, among the papers.",
+      "Butter knife in the open pizza box, sauce on the blade.",
+      "Game Boy and screwdriver under the bed can be overlay sprites, revealed by flags.",
+      "Magazine-under-door sprite and window scored/open overlays."
+    ],
+    "player_start_pct": {
+      "x": 48,
+      "y": 84,
+      "facing": "desk"
+    },
+    "walkable_floor": "Roughly y 70-96, with furniture holes at the bed, desk chair, bookshelf, and pizza box.",
+    "alex_reference": "refs/alex-character-cargo.jpg"
+  },
+  "verbs": {
+    "set": [
+      "look",
+      "use",
+      "talk"
+    ],
+    "no_separate_pickup": true,
+    "use_on_takeable_picks_up": true,
+    "desktop": "Verb bar or right-click to cycle verbs; left-click applies the current verb. Empty floor is click-to-walk.",
+    "inventory": "Select an item, then click a hotspot or another item to USE (combine). LOOK examines the selected item.",
+    "mobile_smart_verb": {
+      "default": true,
+      "toggle": [
+        "SMART",
+        "LOOK",
+        "USE",
+        "TALK"
+      ],
+      "long_press": "look",
+      "rules": [
+        "If an inventory item is selected: USE that item on the target.",
+        "Else if the hotspot is takeable and still in the world: USE (pick up).",
+        "Else if a state-dependent USE is now valid: USE.",
+        "Else if this hotspot has never been examined: LOOK.",
+        "Else if a useful USE exists: USE.",
+        "Else: LOOK."
+      ]
+    }
+  },
+  "flags": {
+    "intro_done": {
+      "type": "bool",
+      "default": false,
+      "doc": "Intro cutscene has played"
+    },
+    "closet_open": {
+      "type": "bool",
+      "default": false,
+      "doc": "Bi-fold closet doors open"
+    },
+    "clothes_moved": {
+      "type": "bool",
+      "default": false,
+      "doc": "Player looked behind / moved hanging clothes"
+    },
+    "hanger_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Wire hanger in inventory"
+    },
+    "key_seen": {
+      "type": "bool",
+      "default": false,
+      "doc": "Player confirmed the key on the hallway floor"
+    },
+    "magazine_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Magazine has been picked up at least once"
+    },
+    "magazine_under_door": {
+      "type": "bool",
+      "default": false,
+      "doc": "Magazine is currently slid under the door"
+    },
+    "key_on_magazine": {
+      "type": "bool",
+      "default": false,
+      "doc": "Key is resting on the magazine under the door"
+    },
+    "key_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "House key in inventory"
+    },
+    "door_unlocked": {
+      "type": "bool",
+      "default": false,
+      "doc": "Door can be opened / used as exit"
+    },
+    "under_bed_looked": {
+      "type": "bool",
+      "default": false,
+      "doc": "Player has looked under the bed"
+    },
+    "gameboy_moved": {
+      "type": "bool",
+      "default": false,
+      "doc": "Game Boy has been moved or taken"
+    },
+    "gameboy_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Game Boy in inventory"
+    },
+    "screwdriver_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Screwdriver in inventory"
+    },
+    "tamagotchi_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Tamagotchi in inventory"
+    },
+    "tamagotchi_silenced": {
+      "type": "bool",
+      "default": false,
+      "doc": "Back unscrewed, beep stopped"
+    },
+    "remote_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Remote in inventory"
+    },
+    "remote_opened": {
+      "type": "bool",
+      "default": false,
+      "doc": "Battery door has been slid off"
+    },
+    "batteries_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "AAs are a separate inventory item"
+    },
+    "walkman_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Walkman in inventory"
+    },
+    "walkman_powered": {
+      "type": "bool",
+      "default": false,
+      "doc": "Batteries installed, tape plays"
+    },
+    "cassette_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Rug cassette in inventory"
+    },
+    "cassette_in_walkman": {
+      "type": "bool",
+      "default": true,
+      "doc": "Mixtape already in the Walkman at start"
+    },
+    "knife_taken": {
+      "type": "bool",
+      "default": false,
+      "doc": "Butter knife in inventory"
+    },
+    "window_paint_scored": {
+      "type": "bool",
+      "default": false,
+      "doc": "First knife use; paint is chipped"
+    },
+    "window_open": {
+      "type": "bool",
+      "default": false,
+      "doc": "Sash is up; usable as exit"
+    },
+    "tv_on": {
+      "type": "bool",
+      "default": false,
+      "doc": "TV is currently blaring (usually immediately turned off)"
+    },
+    "boombox_on": {
+      "type": "bool",
+      "default": false,
+      "doc": "Boombox is currently blaring (usually immediately turned off)"
+    },
+    "warning_count": {
+      "type": "int",
+      "default": 0,
+      "doc": "Current rung on the warning ladder (0-3)"
+    },
+    "reset_count": {
+      "type": "int",
+      "default": 0,
+      "doc": "How many times the 3rd-warning reset has fired"
+    },
+    "examined": {
+      "type": "set",
+      "default": [],
+      "doc": "Hotspot IDs already LOOKed"
+    },
+    "door_force": {
+      "type": "bool",
+      "default": false,
+      "doc": "Player has already been told they could rattle the door; next shove is loud"
+    },
+    "warn_safe_played": {
+      "type": "bool",
+      "default": false,
+      "doc": "Played the one-time 'they're really in it now' line after silencing"
+    }
+  },
+  "hotspots": [
+    {
+      "id": "door",
+      "name": "Door",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 0,
+        "y": 12,
+        "w": 8,
+        "h": 58
+      },
+      "walk_to_pct": {
+        "x": 12,
+        "y": 80
+      },
+      "priority": 21,
+      "visible_if": "true",
+      "cursor": "exit",
+      "look": [
+        {
+          "if": "!flag.door_unlocked && !flag.key_seen && !examined.door",
+          "line": "door_look_1"
+        },
+        {
+          "if": "!flag.door_unlocked && !flag.key_seen",
+          "line": "door_look_2",
+          "set_flags": {
+            "key_seen": true
+          }
+        },
+        {
+          "if": "!flag.door_unlocked && flag.key_seen && !flag.magazine_under_door",
+          "line": "door_look_key"
+        },
+        {
+          "if": "flag.magazine_under_door && !flag.key_on_magazine",
+          "line": "door_look_mag"
+        },
+        {
+          "if": "flag.key_on_magazine",
+          "line": "door_look_ready"
+        },
+        {
+          "if": "flag.door_unlocked",
+          "line": "door_look_open"
+        }
+      ],
+      "use": [
+        {
+          "if": "flag.key_on_magazine",
+          "line": "door_pull_success",
+          "set_flags": {
+            "key_taken": true,
+            "magazine_taken": true,
+            "magazine_under_door": false,
+            "key_on_magazine": false
+          },
+          "add_items": [
+            "magazine",
+            "key"
+          ]
+        },
+        {
+          "if": "flag.magazine_under_door && !flag.key_on_magazine",
+          "line": "door_pull_empty",
+          "set_flags": {
+            "magazine_under_door": false
+          },
+          "add_items": [
+            "magazine"
+          ]
+        },
+        {
+          "if": "has.key && !flag.door_unlocked",
+          "line": "door_unlock",
+          "set_flags": {
+            "door_unlocked": true
+          }
+        },
+        {
+          "if": "flag.door_unlocked && flag.walkman_powered && has.walkman",
+          "line": null,
+          "cutscene": "exit_door"
+        },
+        {
+          "if": "flag.door_unlocked",
+          "line": "door_no_walkman"
+        },
+        {
+          "if": "!flag.door_unlocked && !flag.door_force",
+          "line": "door_force_1",
+          "set_flags": {
+            "door_force": true
+          }
+        },
+        {
+          "if": "!flag.door_unlocked",
+          "line": "door_force_2",
+          "loud": true
+        }
+      ],
+      "talk": [
+        {
+          "if": "!flag.tamagotchi_silenced && flag.warning_count == 0",
+          "line": "door_talk_1"
+        },
+        {
+          "if": "!flag.tamagotchi_silenced && flag.warning_count > 0",
+          "line": "door_talk_2"
+        },
+        {
+          "if": "flag.tamagotchi_silenced",
+          "line": "door_talk_3"
+        }
+      ],
+      "use_item": {
+        "magazine": [
+          {
+            "if": "flag.door_unlocked",
+            "line": "door_mag_open"
+          },
+          {
+            "if": "!flag.magazine_under_door && !flag.door_unlocked",
+            "line": "door_slide_mag",
+            "set_flags": {
+              "magazine_under_door": true
+            },
+            "remove_items": [
+              "magazine"
+            ]
+          }
+        ],
+        "hanger": [
+          {
+            "if": "flag.door_unlocked",
+            "line": "door_hanger_open"
+          },
+          {
+            "if": "flag.key_on_magazine",
+            "line": "door_hanger_already"
+          },
+          {
+            "if": "flag.magazine_under_door && !flag.key_on_magazine",
+            "line": "door_hanger_success",
+            "set_flags": {
+              "key_on_magazine": true
+            }
+          },
+          {
+            "if": "!flag.magazine_under_door && !flag.door_unlocked",
+            "line": "door_hanger_fail",
+            "set_flags": {
+              "key_seen": true
+            }
+          }
+        ],
+        "key": [
+          {
+            "if": "flag.door_unlocked",
+            "line": "door_key_already"
+          },
+          {
+            "if": "has.key && !flag.door_unlocked",
+            "line": "door_unlock",
+            "set_flags": {
+              "door_unlocked": true
+            }
+          }
+        ],
+        "screwdriver": [
+          {
+            "if": "true",
+            "line": "door_screwdriver"
+          }
+        ],
+        "butter_knife": [
+          {
+            "if": "true",
+            "line": "door_knife"
+          }
+        ],
+        "skateboard": [
+          {
+            "if": "true",
+            "line": "door_skate",
+            "loud": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "door_gap",
+      "name": "Gap under the door",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 0,
+        "y": 66,
+        "w": 8,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 12,
+        "y": 80
+      },
+      "priority": 22,
+      "visible_if": "true",
+      "look": [
+        {
+          "if": "!flag.key_seen",
+          "line": "gap_look_1",
+          "set_flags": {
+            "key_seen": true
+          }
+        },
+        {
+          "if": "flag.key_on_magazine",
+          "line": "gap_look_ready"
+        },
+        {
+          "if": "flag.magazine_under_door",
+          "line": "gap_look_mag"
+        },
+        {
+          "if": "true",
+          "line": "gap_look_2"
+        }
+      ],
+      "use": [
+        {
+          "if": "flag.key_on_magazine",
+          "line": "door_pull_success",
+          "set_flags": {
+            "key_taken": true,
+            "magazine_taken": true,
+            "magazine_under_door": false,
+            "key_on_magazine": false
+          },
+          "add_items": [
+            "magazine",
+            "key"
+          ]
+        },
+        {
+          "if": "flag.magazine_under_door && !flag.key_on_magazine",
+          "line": "door_pull_empty",
+          "set_flags": {
+            "magazine_under_door": false
+          },
+          "add_items": [
+            "magazine"
+          ]
+        },
+        {
+          "if": "true",
+          "line": "gap_reach"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "gap_talk"
+        }
+      ],
+      "use_item": {
+        "magazine": [
+          {
+            "if": "flag.door_unlocked",
+            "line": "door_mag_open"
+          },
+          {
+            "if": "!flag.magazine_under_door && !flag.door_unlocked",
+            "line": "door_slide_mag",
+            "set_flags": {
+              "magazine_under_door": true
+            },
+            "remove_items": [
+              "magazine"
+            ]
+          }
+        ],
+        "hanger": [
+          {
+            "if": "flag.door_unlocked",
+            "line": "door_hanger_open"
+          },
+          {
+            "if": "flag.key_on_magazine",
+            "line": "door_hanger_already"
+          },
+          {
+            "if": "flag.magazine_under_door && !flag.key_on_magazine",
+            "line": "door_hanger_success",
+            "set_flags": {
+              "key_on_magazine": true
+            }
+          },
+          {
+            "if": "!flag.magazine_under_door && !flag.door_unlocked",
+            "line": "door_hanger_fail",
+            "set_flags": {
+              "key_seen": true
+            }
+          }
+        ],
+        "key": [
+          {
+            "if": "flag.door_unlocked",
+            "line": "door_key_already"
+          },
+          {
+            "if": "has.key && !flag.door_unlocked",
+            "line": "door_unlock",
+            "set_flags": {
+              "door_unlocked": true
+            }
+          }
+        ],
+        "screwdriver": [
+          {
+            "if": "true",
+            "line": "door_screwdriver"
+          }
+        ],
+        "butter_knife": [
+          {
+            "if": "true",
+            "line": "door_knife"
+          }
+        ],
+        "skateboard": [
+          {
+            "if": "true",
+            "line": "door_skate",
+            "loud": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "magazine_under",
+      "name": "Magazine under the door",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 6,
+        "y": 68,
+        "w": 8,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 14,
+        "y": 82
+      },
+      "priority": 25,
+      "visible_if": "flag.magazine_under_door",
+      "look": [
+        {
+          "if": "!flag.key_on_magazine",
+          "line": "magunder_look_empty"
+        },
+        {
+          "if": "flag.key_on_magazine",
+          "line": "magunder_look_ready"
+        }
+      ],
+      "use": [
+        {
+          "if": "flag.key_on_magazine",
+          "line": "door_pull_success",
+          "set_flags": {
+            "key_taken": true,
+            "magazine_taken": true,
+            "magazine_under_door": false,
+            "key_on_magazine": false
+          },
+          "add_items": [
+            "magazine",
+            "key"
+          ]
+        },
+        {
+          "if": "flag.magazine_under_door && !flag.key_on_magazine",
+          "line": "door_pull_empty",
+          "set_flags": {
+            "magazine_under_door": false
+          },
+          "add_items": [
+            "magazine"
+          ]
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "magunder_talk"
+        }
+      ]
+    },
+    {
+      "id": "closet",
+      "name": "Closet",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 66,
+        "y": 16,
+        "w": 11,
+        "h": 52
+      },
+      "walk_to_pct": {
+        "x": 70,
+        "y": 76
+      },
+      "priority": 10,
+      "visible_if": "true",
+      "look": [
+        {
+          "if": "!flag.closet_open",
+          "line": "closet_look_closed"
+        },
+        {
+          "if": "flag.closet_open && !flag.hanger_taken",
+          "line": "closet_look_open"
+        },
+        {
+          "if": "flag.closet_open && flag.hanger_taken",
+          "line": "closet_look_empty"
+        }
+      ],
+      "use": [
+        {
+          "if": "!flag.closet_open",
+          "line": "closet_open_line",
+          "set_flags": {
+            "closet_open": true
+          }
+        },
+        {
+          "if": "flag.closet_open",
+          "line": "closet_close_line",
+          "set_flags": {
+            "closet_open": false
+          }
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "closet_talk"
+        }
+      ]
+    },
+    {
+      "id": "closet_clothes",
+      "name": "Clothes",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 67,
+        "y": 28,
+        "w": 9,
+        "h": 36
+      },
+      "walk_to_pct": {
+        "x": 70,
+        "y": 76
+      },
+      "priority": 20,
+      "visible_if": "flag.closet_open",
+      "look": [
+        {
+          "if": "!flag.clothes_moved",
+          "line": "clothes_look_1"
+        },
+        {
+          "if": "flag.clothes_moved && !flag.hanger_taken",
+          "line": "clothes_look_2"
+        },
+        {
+          "if": "flag.hanger_taken",
+          "line": "clothes_look_3"
+        }
+      ],
+      "use": [
+        {
+          "if": "!flag.clothes_moved",
+          "line": "clothes_move",
+          "set_flags": {
+            "clothes_moved": true
+          }
+        },
+        {
+          "if": "flag.clothes_moved && !flag.hanger_taken",
+          "line": "hanger_take",
+          "set_flags": {
+            "hanger_taken": true
+          },
+          "add_items": [
+            "hanger"
+          ]
+        },
+        {
+          "if": "true",
+          "line": "clothes_use_done"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "clothes_talk"
+        }
+      ]
+    },
+    {
+      "id": "hanger_world",
+      "name": "Wire hanger",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 69,
+        "y": 40,
+        "w": 5,
+        "h": 12
+      },
+      "walk_to_pct": {
+        "x": 70,
+        "y": 76
+      },
+      "priority": 25,
+      "visible_if": "flag.closet_open && flag.clothes_moved && !flag.hanger_taken",
+      "takeable": true,
+      "look": [
+        {
+          "if": "true",
+          "line": "hanger_world_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "hanger_take",
+          "set_flags": {
+            "hanger_taken": true
+          },
+          "add_items": [
+            "hanger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "name": "Window",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 76,
+        "y": 0,
+        "w": 23,
+        "h": 40
+      },
+      "walk_to_pct": {
+        "x": 80,
+        "y": 72
+      },
+      "priority": 10,
+      "visible_if": "true",
+      "cursor": "exit",
+      "look": [
+        {
+          "if": "!flag.window_paint_scored && !flag.window_open",
+          "line": "window_look_1"
+        },
+        {
+          "if": "flag.window_paint_scored && !flag.window_open",
+          "line": "window_look_scored"
+        },
+        {
+          "if": "flag.window_open",
+          "line": "window_look_open"
+        }
+      ],
+      "use": [
+        {
+          "if": "flag.window_open && flag.walkman_powered && has.walkman",
+          "line": null,
+          "cutscene": "exit_window"
+        },
+        {
+          "if": "flag.window_open",
+          "line": "window_no_walkman"
+        },
+        {
+          "if": "true",
+          "line": "window_shove"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "window_talk"
+        }
+      ],
+      "use_item": {
+        "butter_knife": [
+          {
+            "if": "flag.window_open",
+            "line": "window_knife_open"
+          },
+          {
+            "if": "flag.window_paint_scored && !flag.window_open",
+            "line": "window_pry",
+            "loud": true,
+            "set_flags": {
+              "window_open": true
+            }
+          },
+          {
+            "if": "!flag.window_paint_scored",
+            "line": "window_score",
+            "loud": true,
+            "set_flags": {
+              "window_paint_scored": true
+            }
+          }
+        ],
+        "hanger": [
+          {
+            "if": "true",
+            "line": "window_hanger"
+          }
+        ],
+        "magazine": [
+          {
+            "if": "true",
+            "line": "window_mag"
+          }
+        ],
+        "screwdriver": [
+          {
+            "if": "true",
+            "line": "window_driver"
+          }
+        ],
+        "key": [
+          {
+            "if": "true",
+            "line": "window_key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blinds",
+      "name": "Blinds",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 76,
+        "y": 0,
+        "w": 23,
+        "h": 10
+      },
+      "walk_to_pct": {
+        "x": 80,
+        "y": 72
+      },
+      "priority": 15,
+      "look": [
+        {
+          "if": "true",
+          "line": "blinds_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "blinds_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "blinds_talk"
+        }
+      ]
+    },
+    {
+      "id": "plant",
+      "name": "Potted plant",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 76,
+        "y": 24,
+        "w": 8,
+        "h": 16
+      },
+      "walk_to_pct": {
+        "x": 80,
+        "y": 72
+      },
+      "priority": 20,
+      "look": [
+        {
+          "if": "true",
+          "line": "plant_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "plant_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "plant_talk"
+        }
+      ]
+    },
+    {
+      "id": "lava_lamp_right",
+      "name": "Green lava lamp",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 90,
+        "y": 22,
+        "w": 7,
+        "h": 19
+      },
+      "walk_to_pct": {
+        "x": 88,
+        "y": 72
+      },
+      "priority": 20,
+      "look": [
+        {
+          "if": "true",
+          "line": "lava_r_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "lava_r_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "lava_r_talk"
+        }
+      ]
+    },
+    {
+      "id": "lava_lamp_left",
+      "name": "Purple lava lamp",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 1.5,
+        "y": 31,
+        "w": 3.5,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 14,
+        "y": 80
+      },
+      "priority": 23,
+      "look": [
+        {
+          "if": "true",
+          "line": "lava_l_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "lava_l_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "lava_l_talk"
+        }
+      ]
+    },
+    {
+      "id": "nightstand",
+      "name": "Nightstand",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 0,
+        "y": 51,
+        "w": 11,
+        "h": 18
+      },
+      "walk_to_pct": {
+        "x": 14,
+        "y": 80
+      },
+      "priority": 8,
+      "look": [
+        {
+          "if": "!flag.walkman_taken",
+          "line": "nightstand_look_wm"
+        },
+        {
+          "if": "true",
+          "line": "nightstand_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "nightstand_drawer"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "nightstand_talk"
+        }
+      ]
+    },
+    {
+      "id": "walkman_world",
+      "name": "Walkman",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 6,
+        "y": 50,
+        "w": 5,
+        "h": 7
+      },
+      "walk_to_pct": {
+        "x": 14,
+        "y": 80
+      },
+      "priority": 22,
+      "visible_if": "!flag.walkman_taken",
+      "takeable": true,
+      "look": [
+        {
+          "if": "true",
+          "line": "walkman_look_dead"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "walkman_take",
+          "set_flags": {
+            "walkman_taken": true
+          },
+          "add_items": [
+            "walkman"
+          ]
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "walkman_talk"
+        }
+      ]
+    },
+    {
+      "id": "tamagotchi_world",
+      "name": "Tamagotchi",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 18,
+        "y": 47,
+        "w": 5,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 22,
+        "y": 80
+      },
+      "priority": 22,
+      "visible_if": "!flag.tamagotchi_taken",
+      "takeable": true,
+      "look": [
+        {
+          "if": "!flag.tamagotchi_silenced",
+          "line": "tama_look_beep"
+        },
+        {
+          "if": "flag.tamagotchi_silenced",
+          "line": "tama_look_quiet"
+        }
+      ],
+      "use": [
+        {
+          "if": "has.screwdriver && !flag.tamagotchi_silenced",
+          "line": "tama_silence",
+          "set_flags": {
+            "tamagotchi_silenced": true
+          }
+        },
+        {
+          "if": "!flag.tamagotchi_silenced && !examined.tamagotchi_world",
+          "line": "tama_buttons"
+        },
+        {
+          "if": "!flag.tamagotchi_silenced",
+          "line": "tama_take_beep",
+          "set_flags": {
+            "tamagotchi_taken": true
+          },
+          "add_items": [
+            "tamagotchi"
+          ]
+        },
+        {
+          "if": "flag.tamagotchi_silenced",
+          "line": "tama_take_quiet",
+          "set_flags": {
+            "tamagotchi_taken": true
+          },
+          "add_items": [
+            "tamagotchi"
+          ]
+        }
+      ],
+      "talk": [
+        {
+          "if": "!flag.tamagotchi_silenced",
+          "line": "tama_talk_beep"
+        },
+        {
+          "if": "flag.tamagotchi_silenced",
+          "line": "tama_talk_quiet"
+        }
+      ],
+      "use_item": {
+        "screwdriver": [
+          {
+            "if": "!flag.tamagotchi_silenced",
+            "line": "tama_silence",
+            "set_flags": {
+              "tamagotchi_silenced": true
+            }
+          },
+          {
+            "if": "flag.tamagotchi_silenced",
+            "line": "tama_already"
+          }
+        ],
+        "butter_knife": [
+          {
+            "if": "true",
+            "line": "tama_knife"
+          }
+        ],
+        "batteries": [
+          {
+            "if": "!flag.tamagotchi_silenced",
+            "line": "tama_bats_screwed"
+          },
+          {
+            "if": "flag.tamagotchi_silenced",
+            "line": "tama_bats_quiet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bed",
+      "name": "Bed",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 5,
+        "y": 38,
+        "w": 38,
+        "h": 36
+      },
+      "walk_to_pct": {
+        "x": 24,
+        "y": 82
+      },
+      "priority": 5,
+      "look": [
+        {
+          "if": "!flag.tamagotchi_taken && !flag.tamagotchi_silenced",
+          "line": "bed_look_beep"
+        },
+        {
+          "if": "true",
+          "line": "bed_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "bed_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "bed_talk"
+        }
+      ]
+    },
+    {
+      "id": "pillow",
+      "name": "Pillow",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 8,
+        "y": 40,
+        "w": 14,
+        "h": 12
+      },
+      "walk_to_pct": {
+        "x": 22,
+        "y": 80
+      },
+      "priority": 18,
+      "look": [
+        {
+          "if": "true",
+          "line": "pillow_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "pillow_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "pillow_talk"
+        }
+      ]
+    },
+    {
+      "id": "under_bed",
+      "name": "Under the bed",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 8,
+        "y": 68,
+        "w": 32,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 24,
+        "y": 84
+      },
+      "priority": 18,
+      "look": [
+        {
+          "if": "!flag.under_bed_looked",
+          "line": "under_look_1",
+          "set_flags": {
+            "under_bed_looked": true
+          }
+        },
+        {
+          "if": "flag.under_bed_looked && !flag.gameboy_moved",
+          "line": "under_look_gb"
+        },
+        {
+          "if": "flag.gameboy_moved && !flag.screwdriver_taken",
+          "line": "under_look_driver"
+        },
+        {
+          "if": "true",
+          "line": "under_look_empty"
+        }
+      ],
+      "use": [
+        {
+          "if": "!flag.under_bed_looked",
+          "line": "under_look_1",
+          "set_flags": {
+            "under_bed_looked": true
+          }
+        },
+        {
+          "if": "flag.under_bed_looked && !flag.gameboy_taken",
+          "line": "gb_take",
+          "set_flags": {
+            "gameboy_moved": true,
+            "gameboy_taken": true
+          },
+          "add_items": [
+            "gameboy"
+          ]
+        },
+        {
+          "if": "flag.gameboy_moved && !flag.screwdriver_taken",
+          "line": "driver_take",
+          "set_flags": {
+            "screwdriver_taken": true
+          },
+          "add_items": [
+            "screwdriver"
+          ]
+        },
+        {
+          "if": "true",
+          "line": "under_look_empty"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "under_talk"
+        }
+      ]
+    },
+    {
+      "id": "gameboy_world",
+      "name": "Game Boy",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 14,
+        "y": 69,
+        "w": 7,
+        "h": 6
+      },
+      "walk_to_pct": {
+        "x": 24,
+        "y": 84
+      },
+      "priority": 24,
+      "visible_if": "flag.under_bed_looked && !flag.gameboy_taken",
+      "takeable": true,
+      "look": [
+        {
+          "if": "true",
+          "line": "gb_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "gb_take",
+          "set_flags": {
+            "gameboy_moved": true,
+            "gameboy_taken": true
+          },
+          "add_items": [
+            "gameboy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screwdriver_world",
+      "name": "Screwdriver",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 20,
+        "y": 70,
+        "w": 6,
+        "h": 5
+      },
+      "walk_to_pct": {
+        "x": 24,
+        "y": 84
+      },
+      "priority": 24,
+      "visible_if": "flag.gameboy_moved && !flag.screwdriver_taken",
+      "takeable": true,
+      "look": [
+        {
+          "if": "true",
+          "line": "driver_world_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "driver_take",
+          "set_flags": {
+            "screwdriver_taken": true
+          },
+          "add_items": [
+            "screwdriver"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skateboard",
+      "name": "Skateboard",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 26,
+        "y": 52,
+        "w": 10,
+        "h": 40
+      },
+      "walk_to_pct": {
+        "x": 28,
+        "y": 86
+      },
+      "priority": 16,
+      "takeable": false,
+      "look": [
+        {
+          "if": "true",
+          "line": "skate_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "skate_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "skate_talk"
+        }
+      ]
+    },
+    {
+      "id": "backpack",
+      "name": "Backpack",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 0,
+        "y": 73,
+        "w": 12,
+        "h": 25
+      },
+      "walk_to_pct": {
+        "x": 14,
+        "y": 88
+      },
+      "priority": 16,
+      "takeable": false,
+      "look": [
+        {
+          "if": "true",
+          "line": "pack_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "pack_search"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "pack_talk"
+        }
+      ],
+      "use_item": {},
+      "refuse_take_line": "pack_take_refuse"
+    },
+    {
+      "id": "floor_clutter",
+      "name": "Floor clutter",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 8,
+        "y": 80,
+        "w": 10,
+        "h": 13
+      },
+      "walk_to_pct": {
+        "x": 16,
+        "y": 90
+      },
+      "priority": 14,
+      "look": [
+        {
+          "if": "true",
+          "line": "clutter_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "clutter_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "clutter_talk"
+        }
+      ]
+    },
+    {
+      "id": "sneakers",
+      "name": "Sneakers",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 36,
+        "y": 70,
+        "w": 11,
+        "h": 13
+      },
+      "walk_to_pct": {
+        "x": 40,
+        "y": 86
+      },
+      "priority": 16,
+      "look": [
+        {
+          "if": "true",
+          "line": "sneakers_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "sneakers_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "sneakers_talk"
+        }
+      ]
+    },
+    {
+      "id": "poster_dark_forces",
+      "name": "Dark Forces poster",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 3,
+        "y": 2,
+        "w": 13,
+        "h": 30
+      },
+      "walk_to_pct": {
+        "x": 16,
+        "y": 80
+      },
+      "priority": 8,
+      "look": [
+        {
+          "if": "true",
+          "line": "df_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "df_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "df_talk"
+        }
+      ]
+    },
+    {
+      "id": "poster_nba_jam",
+      "name": "NBA Jam poster",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 20,
+        "y": 9,
+        "w": 9,
+        "h": 23
+      },
+      "walk_to_pct": {
+        "x": 24,
+        "y": 80
+      },
+      "priority": 8,
+      "look": [
+        {
+          "if": "true",
+          "line": "jam_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "jam_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "jam_talk"
+        }
+      ]
+    },
+    {
+      "id": "poster_nba_live",
+      "name": "NBA Live 96 poster",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 32,
+        "y": 1,
+        "w": 11,
+        "h": 28
+      },
+      "walk_to_pct": {
+        "x": 36,
+        "y": 80
+      },
+      "priority": 8,
+      "look": [
+        {
+          "if": "true",
+          "line": "live_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "live_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "live_talk"
+        }
+      ]
+    },
+    {
+      "id": "poster_c_and_c",
+      "name": "Command & Conquer poster",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 55,
+        "y": 1,
+        "w": 12,
+        "h": 27
+      },
+      "walk_to_pct": {
+        "x": 58,
+        "y": 78
+      },
+      "priority": 8,
+      "look": [
+        {
+          "if": "true",
+          "line": "cc_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "cc_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "cc_talk"
+        }
+      ]
+    },
+    {
+      "id": "shelf_figurines",
+      "name": "Figurine shelf",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 16,
+        "y": 20,
+        "w": 5,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 22,
+        "y": 80
+      },
+      "priority": 12,
+      "look": [
+        {
+          "if": "true",
+          "line": "figs_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "figs_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "figs_talk"
+        }
+      ]
+    },
+    {
+      "id": "painting",
+      "name": "Mountain painting",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 68,
+        "y": 12,
+        "w": 8,
+        "h": 16
+      },
+      "walk_to_pct": {
+        "x": 70,
+        "y": 76
+      },
+      "priority": 18,
+      "look": [
+        {
+          "if": "true",
+          "line": "painting_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "painting_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "painting_talk"
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "name": "Desk",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 37,
+        "y": 39,
+        "w": 30,
+        "h": 25
+      },
+      "walk_to_pct": {
+        "x": 48,
+        "y": 72
+      },
+      "priority": 4,
+      "look": [
+        {
+          "if": "!flag.remote_taken",
+          "line": "desk_look_remote"
+        },
+        {
+          "if": "true",
+          "line": "desk_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "desk_rummage"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "desk_talk"
+        }
+      ]
+    },
+    {
+      "id": "tv",
+      "name": "TV",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 41,
+        "y": 22,
+        "w": 12,
+        "h": 21
+      },
+      "walk_to_pct": {
+        "x": 48,
+        "y": 72
+      },
+      "priority": 16,
+      "look": [
+        {
+          "if": "true",
+          "line": "tv_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "has.remote && item.remote == loaded",
+          "line": "tv_on_loud",
+          "loud": true
+        },
+        {
+          "if": "true",
+          "line": "tv_no_remote"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "tv_talk"
+        }
+      ],
+      "use_item": {
+        "remote": [
+          {
+            "if": "item.remote == loaded",
+            "line": "tv_on_loud",
+            "loud": true
+          },
+          {
+            "if": "item.remote == empty",
+            "line": "tv_click"
+          }
+        ],
+        "gameboy": [
+          {
+            "if": "true",
+            "line": "tv_gb"
+          }
+        ],
+        "batteries": [
+          {
+            "if": "true",
+            "line": "tv_bats"
+          }
+        ]
+      }
+    },
+    {
+      "id": "boombox",
+      "name": "Boombox",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 53,
+        "y": 29,
+        "w": 10,
+        "h": 13
+      },
+      "walk_to_pct": {
+        "x": 56,
+        "y": 74
+      },
+      "priority": 16,
+      "look": [
+        {
+          "if": "true",
+          "line": "boom_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "boom_on",
+          "loud": true
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "boom_talk"
+        }
+      ],
+      "use_item": {
+        "walkman": [
+          {
+            "if": "true",
+            "line": "boom_dub"
+          }
+        ],
+        "cassette": [
+          {
+            "if": "true",
+            "line": "boom_tape"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remote_world",
+      "name": "TV remote",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 40,
+        "y": 40,
+        "w": 6,
+        "h": 5
+      },
+      "walk_to_pct": {
+        "x": 44,
+        "y": 74
+      },
+      "priority": 22,
+      "visible_if": "!flag.remote_taken",
+      "takeable": true,
+      "look": [
+        {
+          "if": "true",
+          "line": "remote_look_world"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "remote_take",
+          "set_flags": {
+            "remote_taken": true
+          },
+          "add_items": [
+            "remote"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desk_tapes",
+      "name": "Tapes on the desk",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 62,
+        "y": 35,
+        "w": 6,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 62,
+        "y": 74
+      },
+      "priority": 16,
+      "look": [
+        {
+          "if": "true",
+          "line": "tapes_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "tapes_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "tapes_talk"
+        }
+      ]
+    },
+    {
+      "id": "chair",
+      "name": "Chair",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 53,
+        "y": 42,
+        "w": 13,
+        "h": 30
+      },
+      "walk_to_pct": {
+        "x": 58,
+        "y": 76
+      },
+      "priority": 8,
+      "look": [
+        {
+          "if": "true",
+          "line": "chair_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "chair_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "chair_talk"
+        }
+      ]
+    },
+    {
+      "id": "chair_hoodie",
+      "name": "Shirt on the chair",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 58,
+        "y": 41,
+        "w": 9,
+        "h": 23
+      },
+      "walk_to_pct": {
+        "x": 62,
+        "y": 76
+      },
+      "priority": 18,
+      "look": [
+        {
+          "if": "true",
+          "line": "chairhood_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "chairhood_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "chairhood_talk"
+        }
+      ]
+    },
+    {
+      "id": "desk_cases",
+      "name": "Game cases by the desk",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 47,
+        "y": 53,
+        "w": 6,
+        "h": 11
+      },
+      "walk_to_pct": {
+        "x": 50,
+        "y": 74
+      },
+      "priority": 16,
+      "look": [
+        {
+          "if": "true",
+          "line": "cases_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "cases_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "cases_talk"
+        }
+      ]
+    },
+    {
+      "id": "cables",
+      "name": "Cables",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 50,
+        "y": 58,
+        "w": 8,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 52,
+        "y": 76
+      },
+      "priority": 12,
+      "look": [
+        {
+          "if": "true",
+          "line": "cables_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "cables_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "cables_talk"
+        }
+      ]
+    },
+    {
+      "id": "crumpled_paper",
+      "name": "Crumpled quiz",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 66,
+        "y": 62,
+        "w": 5,
+        "h": 7
+      },
+      "walk_to_pct": {
+        "x": 68,
+        "y": 78
+      },
+      "priority": 16,
+      "look": [
+        {
+          "if": "true",
+          "line": "quiz_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "quiz_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "quiz_talk"
+        }
+      ]
+    },
+    {
+      "id": "bookshelf",
+      "name": "Bookshelf",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 75,
+        "y": 42,
+        "w": 20,
+        "h": 23
+      },
+      "walk_to_pct": {
+        "x": 82,
+        "y": 72
+      },
+      "priority": 8,
+      "look": [
+        {
+          "if": "true",
+          "line": "shelf_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "shelf_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "shelf_talk"
+        }
+      ]
+    },
+    {
+      "id": "floor_hoodie",
+      "name": "Hoodie on the floor",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 86,
+        "y": 53,
+        "w": 14,
+        "h": 25
+      },
+      "walk_to_pct": {
+        "x": 86,
+        "y": 80
+      },
+      "priority": 16,
+      "look": [
+        {
+          "if": "true",
+          "line": "floorhood_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "floorhood_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "floorhood_talk"
+        }
+      ]
+    },
+    {
+      "id": "pizza_box",
+      "name": "Pizza box",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 59,
+        "y": 64,
+        "w": 22,
+        "h": 24
+      },
+      "walk_to_pct": {
+        "x": 68,
+        "y": 86
+      },
+      "priority": 12,
+      "look": [
+        {
+          "if": "!flag.knife_taken",
+          "line": "box_look_knife"
+        },
+        {
+          "if": "true",
+          "line": "box_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "box_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "box_talk"
+        }
+      ],
+      "use_item": {
+        "butter_knife": [
+          {
+            "if": "true",
+            "line": "pizza_knife"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pizza",
+      "name": "Pizza",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 64,
+        "y": 72,
+        "w": 12,
+        "h": 12
+      },
+      "walk_to_pct": {
+        "x": 68,
+        "y": 86
+      },
+      "priority": 18,
+      "look": [
+        {
+          "if": "true",
+          "line": "pizza_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "pizza_eat"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "pizza_talk"
+        }
+      ],
+      "use_item": {
+        "butter_knife": [
+          {
+            "if": "true",
+            "line": "pizza_knife"
+          }
+        ]
+      }
+    },
+    {
+      "id": "butter_knife_world",
+      "name": "Butter knife",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 60,
+        "y": 70,
+        "w": 6,
+        "h": 6
+      },
+      "walk_to_pct": {
+        "x": 68,
+        "y": 86
+      },
+      "priority": 24,
+      "visible_if": "!flag.knife_taken",
+      "takeable": true,
+      "look": [
+        {
+          "if": "true",
+          "line": "knife_world_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "knife_take",
+          "set_flags": {
+            "knife_taken": true
+          },
+          "add_items": [
+            "butter_knife"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controller",
+      "name": "Controller",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 52,
+        "y": 80,
+        "w": 10,
+        "h": 11
+      },
+      "walk_to_pct": {
+        "x": 56,
+        "y": 90
+      },
+      "priority": 16,
+      "look": [
+        {
+          "if": "true",
+          "line": "ctrl_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "ctrl_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "ctrl_talk"
+        }
+      ]
+    },
+    {
+      "id": "magazine_world",
+      "name": "Game magazine",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 72,
+        "y": 87,
+        "w": 12,
+        "h": 12
+      },
+      "walk_to_pct": {
+        "x": 76,
+        "y": 94
+      },
+      "priority": 20,
+      "visible_if": "!flag.magazine_under_door && !has.magazine",
+      "takeable": true,
+      "look": [
+        {
+          "if": "true",
+          "line": "mag_look_world"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "mag_take",
+          "set_flags": {
+            "magazine_taken": true
+          },
+          "add_items": [
+            "magazine"
+          ]
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "mag_talk"
+        }
+      ]
+    },
+    {
+      "id": "cassette_world",
+      "name": "Cassette",
+      "kind": "item_world",
+      "rect_pct": {
+        "x": 66,
+        "y": 90,
+        "w": 6,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 70,
+        "y": 94
+      },
+      "priority": 20,
+      "visible_if": "!flag.cassette_taken",
+      "takeable": true,
+      "look": [
+        {
+          "if": "true",
+          "line": "cass_look_world"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "cass_take",
+          "set_flags": {
+            "cassette_taken": true
+          },
+          "add_items": [
+            "cassette"
+          ]
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "cass_talk"
+        }
+      ]
+    },
+    {
+      "id": "soda_can",
+      "name": "Soda can",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 82,
+        "y": 80,
+        "w": 5,
+        "h": 8
+      },
+      "walk_to_pct": {
+        "x": 82,
+        "y": 90
+      },
+      "priority": 16,
+      "takeable": false,
+      "look": [
+        {
+          "if": "true",
+          "line": "soda_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "soda_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "soda_talk"
+        }
+      ],
+      "refuse_take_line": "soda_take_refuse"
+    },
+    {
+      "id": "rug",
+      "name": "Rug",
+      "kind": "prop",
+      "rect_pct": {
+        "x": 20,
+        "y": 66,
+        "w": 80,
+        "h": 34
+      },
+      "walk_to_pct": null,
+      "walk_to_is_click": true,
+      "priority": 1,
+      "look": [
+        {
+          "if": "true",
+          "line": "rug_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "rug_use"
+        }
+      ],
+      "talk": [
+        {
+          "if": "true",
+          "line": "rug_talk"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "walkman",
+      "name": "Walkman",
+      "states": [
+        "dead",
+        "powered"
+      ],
+      "default_state": "dead",
+      "look": [
+        {
+          "if": "item.walkman == dead",
+          "line": "inv_walkman_dead"
+        },
+        {
+          "if": "item.walkman == powered",
+          "line": "inv_walkman_on"
+        }
+      ],
+      "use": [
+        {
+          "if": "item.walkman == dead",
+          "line": "inv_walkman_click"
+        },
+        {
+          "if": "item.walkman == powered",
+          "line": "inv_walkman_play"
+        }
+      ]
+    },
+    {
+      "id": "remote",
+      "name": "TV remote",
+      "states": [
+        "loaded",
+        "empty"
+      ],
+      "default_state": "loaded",
+      "look": [
+        {
+          "if": "item.remote == loaded",
+          "line": "inv_remote_loaded"
+        },
+        {
+          "if": "item.remote == empty",
+          "line": "inv_remote_empty"
+        }
+      ],
+      "use": [
+        {
+          "if": "item.remote == loaded",
+          "line": "inv_remote_open",
+          "set_flags": {
+            "remote_opened": true,
+            "batteries_taken": true
+          },
+          "add_items": [
+            "batteries"
+          ],
+          "set_item_state": {
+            "remote": "empty"
+          }
+        },
+        {
+          "if": "item.remote == empty",
+          "line": "inv_remote_deadclick"
+        }
+      ]
+    },
+    {
+      "id": "batteries",
+      "name": "Batteries",
+      "look": [
+        {
+          "if": "true",
+          "line": "inv_bats_look"
+        }
+      ]
+    },
+    {
+      "id": "magazine",
+      "name": "Game magazine",
+      "look": [
+        {
+          "if": "true",
+          "line": "inv_mag_look"
+        }
+      ]
+    },
+    {
+      "id": "hanger",
+      "name": "Wire hanger",
+      "look": [
+        {
+          "if": "true",
+          "line": "inv_hanger_look"
+        }
+      ]
+    },
+    {
+      "id": "butter_knife",
+      "name": "Butter knife",
+      "look": [
+        {
+          "if": "true",
+          "line": "inv_knife_look"
+        }
+      ]
+    },
+    {
+      "id": "gameboy",
+      "name": "Game Boy",
+      "look": [
+        {
+          "if": "true",
+          "line": "inv_gb_look"
+        }
+      ],
+      "use": [
+        {
+          "if": "true",
+          "line": "inv_gb_play"
+        }
+      ]
+    },
+    {
+      "id": "screwdriver",
+      "name": "Screwdriver",
+      "look": [
+        {
+          "if": "true",
+          "line": "inv_driver_look"
+        }
+      ]
+    },
+    {
+      "id": "tamagotchi",
+      "name": "Tamagotchi",
+      "states": [
+        "beeping",
+        "silenced"
+      ],
+      "default_state": "beeping",
+      "state_from_flag": {
+        "tamagotchi_silenced": {
+          "true": "silenced",
+          "false": "beeping"
+        }
+      },
+      "look": [
+        {
+          "if": "!flag.tamagotchi_silenced",
+          "line": "inv_tama_beep"
+        },
+        {
+          "if": "flag.tamagotchi_silenced",
+          "line": "inv_tama_quiet"
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "name": "House key",
+      "look": [
+        {
+          "if": "true",
+          "line": "inv_key_look"
+        }
+      ]
+    },
+    {
+      "id": "cassette",
+      "name": "Cassette (JAMS)",
+      "look": [
+        {
+          "if": "true",
+          "line": "inv_cass_look"
+        }
+      ]
+    }
+  ],
+  "combines": [
+    {
+      "a": "batteries",
+      "b": "walkman",
+      "if": "!flag.walkman_powered",
+      "line": "cmb_bats_wm",
+      "set_flags": {
+        "walkman_powered": true
+      },
+      "remove_items": [
+        "batteries"
+      ],
+      "set_item_state": {
+        "walkman": "powered"
+      }
+    },
+    {
+      "a": "batteries",
+      "b": "walkman",
+      "if": "flag.walkman_powered",
+      "line": "cmb_bats_wm_already"
+    },
+    {
+      "a": "remote",
+      "b": "walkman",
+      "if": "item.remote == loaded && !flag.walkman_powered",
+      "line": "cmb_remote_wm",
+      "set_flags": {
+        "walkman_powered": true,
+        "remote_opened": true,
+        "batteries_taken": true
+      },
+      "set_item_state": {
+        "walkman": "powered",
+        "remote": "empty"
+      }
+    },
+    {
+      "a": "remote",
+      "b": "walkman",
+      "if": "item.remote == empty",
+      "line": "cmb_remote_empty_wm"
+    },
+    {
+      "a": "batteries",
+      "b": "remote",
+      "if": "item.remote == empty",
+      "line": "cmb_bats_back"
+    },
+    {
+      "a": "screwdriver",
+      "b": "tamagotchi",
+      "if": "!flag.tamagotchi_silenced",
+      "line": "tama_silence",
+      "set_flags": {
+        "tamagotchi_silenced": true
+      }
+    },
+    {
+      "a": "screwdriver",
+      "b": "tamagotchi",
+      "if": "flag.tamagotchi_silenced",
+      "line": "tama_already"
+    },
+    {
+      "a": "hanger",
+      "b": "magazine",
+      "if": "!flag.magazine_under_door",
+      "line": "cmb_hanger_mag"
+    },
+    {
+      "a": "cassette",
+      "b": "walkman",
+      "if": "true",
+      "line": "cmb_cass_wm"
+    },
+    {
+      "a": "cassette",
+      "b": "boombox",
+      "if": "true",
+      "line": "boom_tape",
+      "target_is_hotspot": true
+    },
+    {
+      "a": "walkman",
+      "b": "boombox",
+      "if": "true",
+      "line": "boom_dub",
+      "target_is_hotspot": true
+    },
+    {
+      "a": "butter_knife",
+      "b": "tamagotchi",
+      "if": "true",
+      "line": "tama_knife"
+    },
+    {
+      "a": "butter_knife",
+      "b": "walkman",
+      "if": "true",
+      "line": "cmb_knife_wm"
+    },
+    {
+      "a": "screwdriver",
+      "b": "remote",
+      "if": "true",
+      "line": "cmb_driver_remote"
+    },
+    {
+      "a": "screwdriver",
+      "b": "walkman",
+      "if": "true",
+      "line": "cmb_driver_wm"
+    },
+    {
+      "a": "hanger",
+      "b": "tamagotchi",
+      "if": "true",
+      "line": "cmb_hanger_tama"
+    },
+    {
+      "a": "batteries",
+      "b": "gameboy",
+      "if": "true",
+      "line": "cmb_bats_gb"
+    },
+    {
+      "a": "batteries",
+      "b": "soda_can",
+      "if": "true",
+      "line": "cmb_bats_soda",
+      "target_is_hotspot": true
+    },
+    {
+      "a": "batteries",
+      "b": "tv",
+      "if": "true",
+      "line": "tv_bats",
+      "target_is_hotspot": true
+    },
+    {
+      "a": "batteries",
+      "b": "tamagotchi",
+      "if": "!flag.tamagotchi_silenced",
+      "line": "tama_bats_screwed"
+    },
+    {
+      "a": "batteries",
+      "b": "tamagotchi",
+      "if": "flag.tamagotchi_silenced",
+      "line": "tama_bats_quiet"
+    }
+  ],
+  "lines": {
+    "door_look_1": {
+      "speaker": "Alex",
+      "text": "Closed, locked, and showing off about it. There's a gap at the bottom a paperback could crawl through."
+    },
+    "door_look_2": {
+      "speaker": "Alex",
+      "text": "Hallway light under the door. And… is that metal?"
+    },
+    "door_look_key": {
+      "speaker": "Alex",
+      "text": "The key is sitting on the hallway floor like a gift from a very lazy universe."
+    },
+    "door_look_mag": {
+      "speaker": "Alex",
+      "text": "Magazine's in place. Key's still doing nothing on the other side."
+    },
+    "door_look_ready": {
+      "speaker": "Alex",
+      "text": "The key is sitting on the magazine like a well-trained pet. Reel it in."
+    },
+    "door_look_open": {
+      "speaker": "Alex",
+      "text": "Open for business. The hallway sounds like a phone commercial."
+    },
+    "door_pull_success": {
+      "speaker": "Alex",
+      "text": "Easy… and mine."
+    },
+    "door_pull_empty": {
+      "speaker": "Alex",
+      "text": "I pull the magazine back. Just a magazine. The key did not RSVP."
+    },
+    "door_unlock": {
+      "speaker": "Alex",
+      "text": "Like it was never even a puzzle."
+    },
+    "door_no_walkman": {
+      "speaker": "Alex",
+      "text": "I'm not going out there without music. I have a reputation to maintain. A small one."
+    },
+    "door_force_1": {
+      "speaker": "Alex",
+      "text": "Stuck. I could rattle it and make a scene, or I could be smarter than a door."
+    },
+    "door_force_2": {
+      "speaker": "Alex",
+      "text": "The door doesn't care about my feelings."
+    },
+    "door_talk_1": {
+      "beats": [
+        {
+          "speaker": "Alex",
+          "text": "Hey. Unlock the door."
+        },
+        {
+          "speaker": "Sibling",
+          "text": "Busy. Suffer."
+        }
+      ]
+    },
+    "door_talk_2": {
+      "speaker": "Sibling",
+      "text": "I said sit down."
+    },
+    "door_talk_3": {
+      "speaker": "Alex",
+      "text": "They're gone. Emotionally, anyway."
+    },
+    "door_slide_mag": {
+      "speaker": "Alex",
+      "text": "I slide the magazine under the door. Instant criminal."
+    },
+    "door_mag_open": {
+      "speaker": "Alex",
+      "text": "The door's already on our side. The magazine can take a break."
+    },
+    "door_hanger_fail": {
+      "speaker": "Alex",
+      "text": "I hook the key, feel like a genius, and then watch it drop right back onto the hallway floor. Need something to catch it on."
+    },
+    "door_hanger_success": {
+      "speaker": "Alex",
+      "text": "A little poke, a little drag… and the key lands on the magazine. You should charge for this."
+    },
+    "door_hanger_already": {
+      "speaker": "Alex",
+      "text": "It's already on the magazine. Don't get greedy."
+    },
+    "door_hanger_open": {
+      "speaker": "Alex",
+      "text": "We're past the fishing portion of the morning."
+    },
+    "door_key_already": {
+      "speaker": "Alex",
+      "text": "It's already unlocked. I'm very good."
+    },
+    "door_screwdriver": {
+      "speaker": "Alex",
+      "text": "I could take the hinges off, if I wanted to still live here tomorrow."
+    },
+    "door_knife": {
+      "speaker": "Alex",
+      "text": "It's a door, not a bagel. Also, that's not how locks work."
+    },
+    "door_skate": {
+      "speaker": "Alex",
+      "text": "The door is tougher than the deck. And louder."
+    },
+    "gap_look_1": {
+      "speaker": "Alex",
+      "text": "Hallway. Carpet. And a house key just sitting there. They dropped it. Of course they dropped it."
+    },
+    "gap_look_ready": {
+      "speaker": "Alex",
+      "text": "Key's on the magazine. Come home."
+    },
+    "gap_look_mag": {
+      "speaker": "Alex",
+      "text": "Magazine in the tunnel. Key still on the carpet, just past it."
+    },
+    "gap_look_2": {
+      "speaker": "Alex",
+      "text": "Yep. Still there. Still a key."
+    },
+    "gap_reach": {
+      "speaker": "Alex",
+      "text": "My arm doesn't work like that."
+    },
+    "gap_talk": {
+      "speaker": "Alex",
+      "text": "I'm not whispering sweet nothings to a draft."
+    },
+    "magunder_look_empty": {
+      "speaker": "Alex",
+      "text": "The magazine is halfway to the hallway. The key is not on it yet."
+    },
+    "magunder_look_ready": {
+      "speaker": "Alex",
+      "text": "I can just see the key riding on the cover. Easy does it."
+    },
+    "magunder_talk": {
+      "speaker": "Alex",
+      "text": "Stay. Good magazine."
+    },
+    "closet_look_closed": {
+      "speaker": "Alex",
+      "text": "A closet that has never once been organized on purpose."
+    },
+    "closet_look_open": {
+      "speaker": "Alex",
+      "text": "Shirts, a jacket that used to mean something, and a lot of hanger potential."
+    },
+    "closet_look_empty": {
+      "speaker": "Alex",
+      "text": "Just clothes now. They can go back to being disappointing."
+    },
+    "closet_open_line": {
+      "speaker": "Alex",
+      "text": "Doors fold back. The smell of last summer comes out to say hi."
+    },
+    "closet_close_line": {
+      "speaker": "Alex",
+      "text": "I fold it shut. It will be messy in there later, too."
+    },
+    "closet_talk": {
+      "speaker": "Alex",
+      "text": "I already told all my clothes I have nothing to wear."
+    },
+    "clothes_look_1": {
+      "speaker": "Alex",
+      "text": "If I were a wire hanger trying to avoid laundry, I'd be in the back."
+    },
+    "clothes_look_2": {
+      "speaker": "Alex",
+      "text": "One wire hanger, slightly criminal, hanging in the back."
+    },
+    "clothes_look_3": {
+      "speaker": "Alex",
+      "text": "Just shirts. One of them is almost clean."
+    },
+    "clothes_move": {
+      "speaker": "Alex",
+      "text": "Behind the good shirts: a lonely wire hanger. The plastic ones did not get the invite."
+    },
+    "hanger_take": {
+      "speaker": "Alex",
+      "text": "Lightweight, hooky, and free. My favorite kind of tool."
+    },
+    "clothes_use_done": {
+      "speaker": "Alex",
+      "text": "They've already given me their one good idea."
+    },
+    "clothes_talk": {
+      "speaker": "Alex",
+      "text": "You're all fired."
+    },
+    "hanger_world_look": {
+      "speaker": "Alex",
+      "text": "A wire hanger. The official tool of people who have lost their keys and also their standards."
+    },
+    "window_look_1": {
+      "speaker": "Alex",
+      "text": "Painted shut by someone who believed in drafts the way they believed in bedtime. Still, it's a first-floor drop onto the side yard."
+    },
+    "window_look_scored": {
+      "speaker": "Alex",
+      "text": "The paint's cracked. One good pry and this thing might remember it's a window."
+    },
+    "window_look_open": {
+      "speaker": "Alex",
+      "text": "Open. The side yard is right there, pretending not to be an exit."
+    },
+    "window_no_walkman": {
+      "speaker": "Alex",
+      "text": "Out the window, yes. Without tunes, no. Let's not be animals."
+    },
+    "window_shove": {
+      "speaker": "Alex",
+      "text": "I shove. The window politely declines. The paint has a better work ethic than I do."
+    },
+    "window_score": {
+      "speaker": "Alex",
+      "text": "The knife bites under the paint and chips a little trench. Like opening a letter, if the letter could get you grounded."
+    },
+    "window_pry": {
+      "speaker": "Alex",
+      "text": "One hard pry and the sash breaks free. A breeze comes in like it lives here."
+    },
+    "window_knife_open": {
+      "speaker": "Alex",
+      "text": "It's open. The knife can retire to the pizza box of the mind."
+    },
+    "window_hanger": {
+      "speaker": "Alex",
+      "text": "It's a window, not a dry-cleaning emergency."
+    },
+    "window_mag": {
+      "speaker": "Alex",
+      "text": "What am I going to do, shame it open with a bad album review?"
+    },
+    "window_driver": {
+      "speaker": "Alex",
+      "text": "Wrong tool. This wants something flatter and already covered in sauce."
+    },
+    "window_key": {
+      "speaker": "Alex",
+      "text": "Different kind of lock. The painted-shut kind."
+    },
+    "window_talk": {
+      "speaker": "Alex",
+      "text": "Don't mind me. Just considering a career in leaving."
+    },
+    "blinds_look": {
+      "speaker": "Alex",
+      "text": "Tilted just enough to see out, not enough to let Mom see in. A masterpiece."
+    },
+    "blinds_use": {
+      "speaker": "Alex",
+      "text": "I give them a little tug. They clack. I'll pretend that was stealthy."
+    },
+    "blinds_talk": {
+      "speaker": "Alex",
+      "text": "Not this time, mini-blinds."
+    },
+    "plant_look": {
+      "speaker": "Alex",
+      "text": "Still alive. That feels like an accusation."
+    },
+    "plant_use": {
+      "speaker": "Alex",
+      "text": "It doesn't need water. It needs a less neglectful roommate."
+    },
+    "plant_talk": {
+      "speaker": "Alex",
+      "text": "You and me both, pal. Stuck in here."
+    },
+    "lava_r_look": {
+      "speaker": "Alex",
+      "text": "A lazy green blob doing the same move it did in 1994."
+    },
+    "lava_r_use": {
+      "speaker": "Alex",
+      "text": "It's already on. It's always on. I think it's union."
+    },
+    "lava_r_talk": {
+      "speaker": "Alex",
+      "text": "Get a job."
+    },
+    "lava_l_look": {
+      "speaker": "Alex",
+      "text": "Purple lava, bubbling like it has gossip."
+    },
+    "lava_l_use": {
+      "speaker": "Alex",
+      "text": "Warm, hypnotic, and absolutely no help."
+    },
+    "lava_l_talk": {
+      "speaker": "Alex",
+      "text": "You'd be a great listener if you weren't made of wax."
+    },
+    "nightstand_look_wm": {
+      "speaker": "Alex",
+      "text": "Lava lamp, Walkman, and a drawer full of things that are not keys. I checked. Mentally."
+    },
+    "nightstand_look": {
+      "speaker": "Alex",
+      "text": "A drawer full of things that are not keys, and a ring of dust where the Walkman used to sit."
+    },
+    "nightstand_drawer": {
+      "speaker": "Alex",
+      "text": "Dead batteries, a rubber band, and a note that says 'Do not forget' with nothing under it."
+    },
+    "nightstand_talk": {
+      "speaker": "Alex",
+      "text": "It doesn't even stand at night. False advertising."
+    },
+    "walkman_look_dead": {
+      "speaker": "Alex",
+      "text": "My entire personality, in plastic. Also a very expensive paperweight until it gets batteries."
+    },
+    "walkman_take": {
+      "speaker": "Alex",
+      "text": "Coming with me. Eventually. After a little surgery."
+    },
+    "walkman_talk": {
+      "speaker": "Alex",
+      "text": "Don't worry. I'm not leaving you behind."
+    },
+    "tama_look_beep": {
+      "speaker": "Alex",
+      "text": "Cousin got this in Japan. It won't shut up in any language. There's a tiny screw holding the back on. They really didn't want anyone taking a break."
+    },
+    "tama_look_quiet": {
+      "speaker": "Alex",
+      "text": "Quiet. Possibly deceased. I'll send flowers later."
+    },
+    "tama_silence": {
+      "speaker": "Alex",
+      "text": "One tiny screw, a popped back, and the beep dies mid-complain. Beautiful."
+    },
+    "tama_buttons": {
+      "speaker": "Alex",
+      "text": "I press every button. It beeps at me like I'm the problem."
+    },
+    "tama_take_quiet": {
+      "speaker": "Alex",
+      "text": "Fine. You're coming with, you little retiree."
+    },
+    "tama_take_beep": {
+      "speaker": "Alex",
+      "text": "Fine. You're coming with, you little tyrant."
+    },
+    "tama_already": {
+      "speaker": "Alex",
+      "text": "It's already cooked. Let it rest."
+    },
+    "tama_knife": {
+      "speaker": "Alex",
+      "text": "That's a pet, not a bagel."
+    },
+    "tama_bats_screwed": {
+      "speaker": "Alex",
+      "text": "The battery door is the part with the screw. Nice try, though."
+    },
+    "tama_bats_quiet": {
+      "speaker": "Alex",
+      "text": "Don't you dare start it again."
+    },
+    "tama_talk_beep": {
+      "speaker": "Alex",
+      "text": "I will not be emotionally blackmailed by ten pixels of pet."
+    },
+    "tama_talk_quiet": {
+      "speaker": "Alex",
+      "text": "Rest up. You were very loud and very unhelpful."
+    },
+    "bed_look_beep": {
+      "speaker": "Alex",
+      "text": "Unmade, which is a strong look for a locked room. There's a familiar beep coming from the bedspread."
+    },
+    "bed_look": {
+      "speaker": "Alex",
+      "text": "Plaid, chaotic, and hiding nothing else that's useful. I hope."
+    },
+    "bed_use": {
+      "speaker": "Alex",
+      "text": "I could take a nap and miss the entire day. That's called losing."
+    },
+    "bed_talk": {
+      "speaker": "Alex",
+      "text": "We've been through a lot, bed. Stay here."
+    },
+    "pillow_look": {
+      "speaker": "Alex",
+      "text": "A rocket ship, blasting off toward a place that is not this bedroom."
+    },
+    "pillow_use": {
+      "speaker": "Alex",
+      "text": "Fluffed. I remain imprisoned."
+    },
+    "pillow_talk": {
+      "speaker": "Alex",
+      "text": "Don't wait up."
+    },
+    "under_look_1": {
+      "speaker": "Alex",
+      "text": "Dust bunnies, a sock that may have gone sentient, and a Game Boy lying on top of something metallic."
+    },
+    "under_look_gb": {
+      "speaker": "Alex",
+      "text": "Game Boy's still down there, sitting on something that looks like a screwdriver if you believe in yourself."
+    },
+    "under_look_driver": {
+      "speaker": "Alex",
+      "text": "A Phillips screwdriver, right where Past Me left it after some very official repair work."
+    },
+    "under_look_empty": {
+      "speaker": "Alex",
+      "text": "Just the sock now. It can keep the domain."
+    },
+    "under_talk": {
+      "speaker": "Alex",
+      "text": "I'm not starting a conversation with the sock."
+    },
+    "gb_look": {
+      "speaker": "Alex",
+      "text": "Tetris high score: 00000. I was going to fix that this weekend. Hilarious."
+    },
+    "gb_take": {
+      "speaker": "Alex",
+      "text": "I slide it out. Behind it, a screwdriver catches the light like it's been waiting for its close-up."
+    },
+    "driver_world_look": {
+      "speaker": "Alex",
+      "text": "Small, Phillips, slightly dusty. The official tool of kids who lose screws immediately after this."
+    },
+    "driver_take": {
+      "speaker": "Alex",
+      "text": "Always take the screwdriver. That's just science."
+    },
+    "skate_look": {
+      "speaker": "Alex",
+      "text": "Grip tape down to nubs, graphic hanging on, trucks a little loose. This board has seen some driveways."
+    },
+    "skate_use": {
+      "speaker": "Alex",
+      "text": "I hop it once. The trucks rattle. The room does not become a half-pipe."
+    },
+    "skate_talk": {
+      "speaker": "Alex",
+      "text": "You're a backyard problem. I'll see you later."
+    },
+    "pack_look": {
+      "speaker": "Alex",
+      "text": "My bag, in a heap, living its best life."
+    },
+    "pack_search": {
+      "speaker": "Alex",
+      "text": "A crushed folder, a stick of gum that's become an artifact, and a permission slip I definitely needed last week."
+    },
+    "pack_talk": {
+      "speaker": "Alex",
+      "text": "Stay. Guard the homework."
+    },
+    "pack_take_refuse": {
+      "speaker": "Alex",
+      "text": "I don't need the whole backpack to go to town. I'm not packing for a tour."
+    },
+    "clutter_look": {
+      "speaker": "Alex",
+      "text": "Baseball cards, a torn worksheet, and a receipt for two sodas and a pack of cap guns. A rich life."
+    },
+    "clutter_use": {
+      "speaker": "Alex",
+      "text": "I've sorted through worse. There's nothing with a key-shape hiding in here."
+    },
+    "clutter_talk": {
+      "speaker": "Alex",
+      "text": "You were due for the trash last month."
+    },
+    "sneakers_look": {
+      "speaker": "Alex",
+      "text": "Yesterday's pair. They've earned their retirement. I'm already wearing the good ones."
+    },
+    "sneakers_use": {
+      "speaker": "Alex",
+      "text": "I don't need a third shoe. I need an unlocked door."
+    },
+    "sneakers_talk": {
+      "speaker": "Alex",
+      "text": "You smell like a confession."
+    },
+    "df_look": {
+      "speaker": "Alex",
+      "text": "A guy in a helmet who is, at present, getting more done than I am."
+    },
+    "df_use": {
+      "speaker": "Alex",
+      "text": "I already know it isn't a secret door. I checked in 1995, and again last week."
+    },
+    "df_talk": {
+      "speaker": "Alex",
+      "text": "Cover me. I'm going in. Or out. Preferably out."
+    },
+    "jam_look": {
+      "speaker": "Alex",
+      "text": "He's on fire. I am not."
+    },
+    "jam_use": {
+      "speaker": "Alex",
+      "text": "Boomshakalaka starts at the door, not the poster."
+    },
+    "jam_talk": {
+      "speaker": "Alex",
+      "text": "Pass it. I'm open. I'm also locked in."
+    },
+    "live_look": {
+      "speaker": "Alex",
+      "text": "Number 23, looking like a man who has never been locked in his room on a Saturday."
+    },
+    "live_use": {
+      "speaker": "Alex",
+      "text": "I give it a little straightening. I'm a good roommate to the wall."
+    },
+    "live_talk": {
+      "speaker": "Alex",
+      "text": "Tell me your secrets. Besides 'practice.'"
+    },
+    "cc_look": {
+      "speaker": "Alex",
+      "text": "The poster says command and conquer. The door says no."
+    },
+    "cc_use": {
+      "speaker": "Alex",
+      "text": "If I could build a barracks on the rug, I would."
+    },
+    "cc_talk": {
+      "speaker": "Alex",
+      "text": "Unit lost. It's me. I'm the unit."
+    },
+    "figs_look": {
+      "speaker": "Alex",
+      "text": "Two tiny guys keeping watch over a very small kingdom of dust."
+    },
+    "figs_use": {
+      "speaker": "Alex",
+      "text": "I leave them alone. They're in a union."
+    },
+    "figs_talk": {
+      "speaker": "Alex",
+      "text": "Report."
+    },
+    "painting_look": {
+      "speaker": "Alex",
+      "text": "A little mountain painting, probably a gift from someone who loves me and does not know me. It's hanging on the closet, which is more useful than the painting is."
+    },
+    "painting_use": {
+      "speaker": "Alex",
+      "text": "It's not crooked, and it's not a safe. I checked the safe thing. Mentally."
+    },
+    "painting_talk": {
+      "speaker": "Alex",
+      "text": "Nice trees. Beaches later."
+    },
+    "desk_look_remote": {
+      "speaker": "Alex",
+      "text": "Command center of a very small, very messy operation. TV, tapes, papers, and a remote that thinks it's running the place."
+    },
+    "desk_look": {
+      "speaker": "Alex",
+      "text": "Same mess, minus the remote. I am the remote now."
+    },
+    "desk_rummage": {
+      "speaker": "Alex",
+      "text": "I rummage. I find no key, no batteries sitting loose, and a half-finished doodle of a bike."
+    },
+    "desk_talk": {
+      "speaker": "Alex",
+      "text": "Work with me here."
+    },
+    "tv_look": {
+      "speaker": "Alex",
+      "text": "A beautiful, heavy box that makes everything look a little worse and a little better."
+    },
+    "tv_on_loud": {
+      "beats": [
+        {
+          "speaker": "Alex",
+          "text": "The TV comes on at last night's volume. I forgot last night's volume was 'airplane.'"
+        },
+        {
+          "speaker": "Alex",
+          "text": "I slam it back off. Very stealthy, me."
+        }
+      ]
+    },
+    "tv_no_remote": {
+      "speaker": "Alex",
+      "text": "The buttons are on the remote. This is 1996. We were barbarians, but we had standards."
+    },
+    "tv_click": {
+      "speaker": "Alex",
+      "text": "Click. Click. A tragic silence."
+    },
+    "tv_gb": {
+      "speaker": "Alex",
+      "text": "I don't have the cable, the adapter, or the time."
+    },
+    "tv_bats": {
+      "speaker": "Alex",
+      "text": "They go in the remote, not the screen. I'm 12, not 4."
+    },
+    "tv_talk": {
+      "speaker": "Alex",
+      "text": "You're lucky you're heavy."
+    },
+    "boom_look": {
+      "speaker": "Alex",
+      "text": "Dual cassette, radio, one slightly chewed antenna, and enough volume to start a war with a sibling."
+    },
+    "boom_on": {
+      "beats": [
+        {
+          "speaker": "Alex",
+          "text": "The radio hits at a volume I am going to call 'unwise.'"
+        },
+        {
+          "speaker": "Alex",
+          "text": "And… off. Good talk."
+        }
+      ]
+    },
+    "boom_dub": {
+      "speaker": "Alex",
+      "text": "I could dub this tape, if I wanted to stay in here until Monday."
+    },
+    "boom_tape": {
+      "speaker": "Alex",
+      "text": "Later, DJ."
+    },
+    "boom_talk": {
+      "speaker": "Alex",
+      "text": "Not now, DJ."
+    },
+    "remote_look_world": {
+      "speaker": "Alex",
+      "text": "The TV remote. It rattles when I tilt it, which is the official sound of batteries."
+    },
+    "remote_take": {
+      "speaker": "Alex",
+      "text": "Remote acquired. I am in charge of at least one thing."
+    },
+    "tapes_look": {
+      "speaker": "Alex",
+      "text": "A stack of tapes and cases. I've already memorized the runtimes."
+    },
+    "tapes_use": {
+      "speaker": "Alex",
+      "text": "None of these are going to unlock a door. I've seen the movies."
+    },
+    "tapes_talk": {
+      "speaker": "Alex",
+      "text": "Shh. I'm escaping."
+    },
+    "chair_look": {
+      "speaker": "Alex",
+      "text": "Pulled out, draped in a blue shirt, and positioned like I left in a hurry. I did."
+    },
+    "chair_use": {
+      "speaker": "Alex",
+      "text": "I sit. I stand. The door remains a door."
+    },
+    "chair_talk": {
+      "speaker": "Alex",
+      "text": "You hold a lot of shirts for someone with no arms. Impressive."
+    },
+    "chairhood_look": {
+      "speaker": "Alex",
+      "text": "A blue shirt I was going to wear, then didn't, then used as furniture."
+    },
+    "chairhood_use": {
+      "speaker": "Alex",
+      "text": "I don't need a second outfit. I need an exit."
+    },
+    "chairhood_talk": {
+      "speaker": "Alex",
+      "text": "You're on notice. Fashion-wise."
+    },
+    "cases_look": {
+      "speaker": "Alex",
+      "text": "A leaning tower of plastic cases. Some of them even have the right discs in them."
+    },
+    "cases_use": {
+      "speaker": "Alex",
+      "text": "I wiggle the stack. No hidden compartments, no secret letter, no mercy."
+    },
+    "cases_talk": {
+      "speaker": "Alex",
+      "text": "Stay stacked."
+    },
+    "cables_look": {
+      "speaker": "Alex",
+      "text": "A nest of black cables doing cable things. One of them is definitely for something I don't own anymore."
+    },
+    "cables_use": {
+      "speaker": "Alex",
+      "text": "I pick one up, immediately regret it, and put it back in the same knot."
+    },
+    "cables_talk": {
+      "speaker": "Alex",
+      "text": "I don't even know what you'd plug into."
+    },
+    "quiz_look": {
+      "speaker": "Alex",
+      "text": "A failed math quiz, crumpled with some artistry. A 64. The math checks out."
+    },
+    "quiz_use": {
+      "speaker": "Alex",
+      "text": "I uncrumple it, feel shame, and crumple it again. The original fold was better."
+    },
+    "quiz_talk": {
+      "speaker": "Alex",
+      "text": "We don't talk about this."
+    },
+    "shelf_look": {
+      "speaker": "Alex",
+      "text": "Games, manuals, a couple of books I told people I read, and a VHS of something I'm not supposed to have. One box says 'for 2 players.' I have a sibling. That was a marketing mistake."
+    },
+    "shelf_use": {
+      "speaker": "Alex",
+      "text": "I run a finger along the spines. No hidden key, no secret passage, one spider that was here first."
+    },
+    "shelf_talk": {
+      "speaker": "Alex",
+      "text": "You've done a great job of being a shelf."
+    },
+    "floorhood_look": {
+      "speaker": "Alex",
+      "text": "Another blue layer, melted onto the floor like it lives here. It does."
+    },
+    "floorhood_use": {
+      "speaker": "Alex",
+      "text": "I give it a shake. A gum wrapper. Fortune deferred."
+    },
+    "floorhood_talk": {
+      "speaker": "Alex",
+      "text": "Get up. Have some self-respect."
+    },
+    "box_look_knife": {
+      "speaker": "Alex",
+      "text": "Last night's pizza, sleeping with a butter knife like that's a normal way to live. The knife is fair game."
+    },
+    "box_look": {
+      "speaker": "Alex",
+      "text": "Cold pepperoni, a greasy box, and the official smell of 11pm decisions."
+    },
+    "box_use": {
+      "speaker": "Alex",
+      "text": "I already ate the good slices. These are the ones with all the personality."
+    },
+    "box_talk": {
+      "speaker": "Alex",
+      "text": "You were a great friend last night. Today you're furniture."
+    },
+    "pizza_look": {
+      "speaker": "Alex",
+      "text": "Two slices left, if I'm generous about the definition of 'slice.'"
+    },
+    "pizza_eat": {
+      "speaker": "Alex",
+      "text": "Cold, fine, and not a key. I wipe my hand on the one part of my shirt that was still clean."
+    },
+    "pizza_knife": {
+      "speaker": "Alex",
+      "text": "It's already in bite-sized pieces. That's the one thing I did right last night."
+    },
+    "pizza_talk": {
+      "speaker": "Alex",
+      "text": "I'm good. I've moved on."
+    },
+    "knife_world_look": {
+      "speaker": "Alex",
+      "text": "A butter knife, wearing last night's sauce like a badge."
+    },
+    "knife_take": {
+      "speaker": "Alex",
+      "text": "Gross. Useful. Mine."
+    },
+    "ctrl_look": {
+      "speaker": "Alex",
+      "text": "The good controller, in the bad place, on the floor, with the cord trying to escape."
+    },
+    "ctrl_use": {
+      "speaker": "Alex",
+      "text": "I hit a button. It clicks at the TV, which ignores it, which is fair."
+    },
+    "ctrl_talk": {
+      "speaker": "Alex",
+      "text": "Start is not going to start me out of this room."
+    },
+    "mag_look_world": {
+      "speaker": "Alex",
+      "text": "A battered game magazine, cover athlete mid-jump, already two weeks out of date. Thin, glossy, and exactly the right size to go where arms can't."
+    },
+    "mag_take": {
+      "speaker": "Alex",
+      "text": "I don't even care what's on the cover anymore. This is equipment."
+    },
+    "mag_talk": {
+      "speaker": "Alex",
+      "text": "Don't date me on the contents. It's for a heist now."
+    },
+    "cass_look_world": {
+      "speaker": "Alex",
+      "text": "A cassette. The label is just the word 'JAMS' in very confident marker."
+    },
+    "cass_take": {
+      "speaker": "Alex",
+      "text": "Backup soundtrack. In case of emergency, break silence."
+    },
+    "cass_talk": {
+      "speaker": "Alex",
+      "text": "JAMS. All caps. I respect that."
+    },
+    "soda_look": {
+      "speaker": "Alex",
+      "text": "A can that has been empty since last night and is still hanging around like it pays rent."
+    },
+    "soda_use": {
+      "speaker": "Alex",
+      "text": "I shake it. It's the sad kind of empty."
+    },
+    "soda_talk": {
+      "speaker": "Alex",
+      "text": "You've given all you can give."
+    },
+    "soda_take_refuse": {
+      "speaker": "Alex",
+      "text": "I don't need to carry trash to be free."
+    },
+    "rug_look": {
+      "speaker": "Alex",
+      "text": "A blue rug that's seen pizza, sneakers, and at least one failed magic trick."
+    },
+    "rug_use": {
+      "speaker": "Alex",
+      "text": "I flip a corner. Dust, a paper clip, no trap door. I put it back before the dust gets ideas."
+    },
+    "rug_talk": {
+      "speaker": "Alex",
+      "text": "You've caught a lot of crumbs for this family. Thank you for your service."
+    },
+    "inv_walkman_dead": {
+      "speaker": "Alex",
+      "text": "There's a mixtape already in it. The only thing missing is power, dignity, and a way out of this room."
+    },
+    "inv_walkman_on": {
+      "speaker": "Alex",
+      "text": "It's alive. Side A is already halfway through something with too many guitar solos. Perfect."
+    },
+    "inv_walkman_click": {
+      "speaker": "Alex",
+      "text": "It clicks. Then it does nothing, with confidence."
+    },
+    "inv_walkman_play": {
+      "speaker": "Alex",
+      "text": "I give it a second of volume. Good tape. Not a door-opening tape, but good."
+    },
+    "inv_remote_loaded": {
+      "speaker": "Alex",
+      "text": "The back is loose. The AAs inside have outlived two remotes and one very bad idea involving the bathtub."
+    },
+    "inv_remote_empty": {
+      "speaker": "Alex",
+      "text": "Hollow, powerless, and still pointing at things like it matters."
+    },
+    "inv_remote_open": {
+      "speaker": "Alex",
+      "text": "The back slides off and two AAs drop into my hand. The TV can sit with its feelings."
+    },
+    "inv_remote_deadclick": {
+      "speaker": "Alex",
+      "text": "Click. I point it at my problems. My problems do not change the channel."
+    },
+    "inv_bats_look": {
+      "speaker": "Alex",
+      "text": "Two AAs, still warm from a life of changing channels."
+    },
+    "inv_mag_look": {
+      "speaker": "Alex",
+      "text": "Reviews of albums I already decided I like, and a fold in the middle that might be useful under a door."
+    },
+    "inv_hanger_look": {
+      "speaker": "Alex",
+      "text": "Wire, hook, slightly bent. Built for shirts. Promoted to crime."
+    },
+    "inv_knife_look": {
+      "speaker": "Alex",
+      "text": "Dull, dirty, and the closest thing I have to a crowbar."
+    },
+    "inv_gb_look": {
+      "speaker": "Alex",
+      "text": "Tetris high score still 00000. The screwdriver was the real prize, but I'm not throwing this back to the sock."
+    },
+    "inv_gb_play": {
+      "speaker": "Alex",
+      "text": "The contrast knob is a lifestyle."
+    },
+    "inv_driver_look": {
+      "speaker": "Alex",
+      "text": "Tiny, but it has a good attitude."
+    },
+    "inv_tama_beep": {
+      "speaker": "Alex",
+      "text": "Still beeping. Still has that tiny screw on the back. This is a tool problem, not a button problem."
+    },
+    "inv_tama_quiet": {
+      "speaker": "Alex",
+      "text": "Silent. I am a very responsible pet owner, in that I turned it off."
+    },
+    "inv_key_look": {
+      "speaker": "Alex",
+      "text": "The house key. Warm from a hallway carpet and a brief career as a fish."
+    },
+    "inv_cass_look": {
+      "speaker": "Alex",
+      "text": "JAMS. All caps. A mixed tape I made for a version of today that did not include getting locked in."
+    },
+    "cmb_bats_wm": {
+      "speaker": "Alex",
+      "text": "They slide in like they were born for this. The Play button hits, and Saturday starts for real."
+    },
+    "cmb_bats_wm_already": {
+      "speaker": "Alex",
+      "text": "It's already got a set. I'm not starting a collection."
+    },
+    "cmb_remote_wm": {
+      "speaker": "Alex",
+      "text": "I pop the batteries out of the remote and into the Walkman. One of my better ideas."
+    },
+    "cmb_remote_empty_wm": {
+      "speaker": "Alex",
+      "text": "The remote is out of gifts."
+    },
+    "cmb_bats_back": {
+      "speaker": "Alex",
+      "text": "That's the opposite of the plan."
+    },
+    "cmb_hanger_mag": {
+      "speaker": "Alex",
+      "text": "Not in my hands. The magazine goes under the door. The hanger does the fishing."
+    },
+    "cmb_cass_wm": {
+      "speaker": "Alex",
+      "text": "I could swap it. I won't. Side A is a masterpiece and I will die on that hill. This room, specifically."
+    },
+    "cmb_knife_wm": {
+      "speaker": "Alex",
+      "text": "I'm not prying it open. It pops. That's the whole appeal."
+    },
+    "cmb_driver_remote": {
+      "speaker": "Alex",
+      "text": "Different kind of battery door. This one just slides."
+    },
+    "cmb_driver_wm": {
+      "speaker": "Alex",
+      "text": "No screws. Just a little plastic clip I've already made my peace with."
+    },
+    "cmb_hanger_tama": {
+      "speaker": "Alex",
+      "text": "It's already hanging on by a thread. And a screw."
+    },
+    "cmb_bats_gb": {
+      "speaker": "Alex",
+      "text": "It does eat AAs, actually. It does not eat these AAs. I have a jailbreak to score."
+    },
+    "cmb_bats_soda": {
+      "speaker": "Alex",
+      "text": "Let's not invent a new kind of disaster."
+    },
+    "fb_look_1": {
+      "speaker": "Alex",
+      "text": "It's exactly as interesting as it looks."
+    },
+    "fb_look_2": {
+      "speaker": "Alex",
+      "text": "Noted. Filing that under 'stuff in my room.'"
+    },
+    "fb_use_1": {
+      "speaker": "Alex",
+      "text": "Yeah, no."
+    },
+    "fb_use_2": {
+      "speaker": "Alex",
+      "text": "I try it. The universe does not applaud."
+    },
+    "fb_use_3": {
+      "speaker": "Alex",
+      "text": "That's a solution to a different problem."
+    },
+    "fb_talk_1": {
+      "speaker": "Alex",
+      "text": "I'll save my breath."
+    },
+    "fb_talk_2": {
+      "speaker": "Alex",
+      "text": "Not much of a conversationalist."
+    },
+    "fb_talk_3": {
+      "speaker": "Alex",
+      "text": "We don't have that kind of relationship."
+    },
+    "fb_item_1": {
+      "speaker": "Alex",
+      "text": "Those two things have never wanted to work together, and they're not starting now."
+    },
+    "fb_item_2": {
+      "speaker": "Alex",
+      "text": "I can think of five uses for that. This isn't one."
+    },
+    "fb_item_3": {
+      "speaker": "Alex",
+      "text": "Bold. Useless. I almost respect it."
+    },
+    "fb_item_4": {
+      "speaker": "Alex",
+      "text": "If that worked, I'd be out of here already and also a wizard."
+    },
+    "warn_1": {
+      "speaker": "Sibling",
+      "text": "I can hear you in there! Don't even think about it."
+    },
+    "warn_2": {
+      "speaker": "Sibling",
+      "text": "I'm on the phone! If I have to come in there, you're gonna wish I left the door locked."
+    },
+    "warn_3_stay": {
+      "speaker": "Sibling",
+      "text": "Nice try. Stay put."
+    },
+    "warn_3_phone": {
+      "speaker": "Sibling",
+      "text": "Sorry. My little brother thinks he's in a movie."
+    },
+    "warn_3_kick_mag": {
+      "speaker": "Alex",
+      "text": "The magazine shoots back in like it did something wrong."
+    },
+    "warn_3_window_sag": {
+      "speaker": "Alex",
+      "text": "The sash sags shut. Rude."
+    },
+    "warn_3_repeat": {
+      "speaker": "Sibling",
+      "text": "Are you kidding me? Sit. Down."
+    },
+    "warn_safe": {
+      "speaker": "Alex",
+      "text": "Not even a 'quit it.' They're really in it now."
+    },
+    "phone_1": {
+      "speaker": "Sibling",
+      "text": "…no, he can't come. He's… busy. Yeah, busy."
+    },
+    "phone_2": {
+      "speaker": "Sibling",
+      "text": "…I didn't 'steal' the phone, I'm standing in the hallway…"
+    },
+    "phone_3": {
+      "speaker": "Sibling",
+      "text": "…the mall? Maybe later. I have to watch the door."
+    },
+    "phone_4": {
+      "speaker": "Sibling",
+      "text": "…wait, say that again."
+    },
+    "intro_sib_1": {
+      "speaker": "Sibling",
+      "text": "Have a great Saturday, dork!"
+    },
+    "intro_sib_2": {
+      "speaker": "Sibling",
+      "text": "No, I just locked him in. He's not going anywhere. What? Yeah, the little one. Hang on—"
+    },
+    "intro_alex_1": {
+      "speaker": "Alex",
+      "text": "Locked in. On a Saturday. Very funny."
+    },
+    "intro_alex_2": {
+      "speaker": "Alex",
+      "text": "You, quiet down. I've got a town to get to."
+    },
+    "exit_door_alex": {
+      "speaker": "Alex",
+      "text": "Later, jailer."
+    },
+    "exit_win_alex_1": {
+      "speaker": "Alex",
+      "text": "Ground floor. Hostas look soft enough."
+    },
+    "exit_win_alex_2": {
+      "speaker": "Alex",
+      "text": "Graceful. Very spy."
+    },
+    "hint_key_1": {
+      "speaker": "Hint",
+      "text": "The door's locked, but that's a pretty fat gap at the bottom. And your sibling is not, historically, careful with keys."
+    },
+    "hint_key_2": {
+      "speaker": "Hint",
+      "text": "If something thin could go under the door, and something hooky could poke around on the other side, you might have a fishing expedition."
+    },
+    "hint_key_3": {
+      "speaker": "Hint",
+      "text": "Slide the magazine from the rug under the door. Get the wire hanger from the closet — check behind the clothes. Use the hanger to knock the key onto the magazine, then pull it back."
+    },
+    "hint_wm_1": {
+      "speaker": "Hint",
+      "text": "You're not leaving without the Walkman. It's also not leaving with a charge."
+    },
+    "hint_wm_2": {
+      "speaker": "Hint",
+      "text": "The Walkman eats AAs. Something else in this room has been eating AAs for years."
+    },
+    "hint_wm_3": {
+      "speaker": "Hint",
+      "text": "Pop the batteries out of the TV remote on the desk and put them in the Walkman."
+    },
+    "hint_tama_1": {
+      "speaker": "Hint",
+      "text": "That beep is not helping you be sneaky. The back of the toy looks like it wasn't meant to be opened with fingers."
+    },
+    "hint_tama_2": {
+      "speaker": "Hint",
+      "text": "You used to fix stuff under the bed. Or at least lose stuff under the bed."
+    },
+    "hint_tama_3": {
+      "speaker": "Hint",
+      "text": "Look under the bed, move the Game Boy, take the screwdriver, and use it on the Tamagotchi to pop it open and shut it up."
+    },
+    "hint_win_1": {
+      "speaker": "Hint",
+      "text": "The door isn't the only way out of a first-floor bedroom. Shame about all that paint."
+    },
+    "hint_win_2": {
+      "speaker": "Hint",
+      "text": "You need something thin, stiff, and already dirty, to get under the paint without making it worse. Worse for the window, anyway."
+    },
+    "hint_win_3": {
+      "speaker": "Hint",
+      "text": "Grab the butter knife from the pizza box and use it to chip the paint, then pry the window open. It's loud. Maybe deal with the beeping first."
+    },
+    "hint_ready": {
+      "speaker": "Hint",
+      "text": "Walkman's working and you've got a way out. Go. Your friends are judging you already."
+    },
+    "hint_none": {
+      "speaker": "Hint",
+      "text": "Look around first. Tap things. Long-press anything to look at it."
+    },
+    "sys_saved": {
+      "speaker": "",
+      "text": "Game saved."
+    },
+    "sys_loaded": {
+      "speaker": "",
+      "text": "Game loaded."
+    },
+    "sys_nosave": {
+      "speaker": "",
+      "text": "No saved game yet."
+    },
+    "sys_welcome": {
+      "speaker": "",
+      "text": "Welcome back. Picking up where you left off."
+    }
+  },
+  "fallbacks": {
+    "look": [
+      "fb_look_1",
+      "fb_look_2"
+    ],
+    "use": [
+      "fb_use_1",
+      "fb_use_2",
+      "fb_use_3"
+    ],
+    "talk": [
+      "fb_talk_1",
+      "fb_talk_2",
+      "fb_talk_3"
+    ],
+    "use_item": [
+      "fb_item_1",
+      "fb_item_2",
+      "fb_item_3",
+      "fb_item_4"
+    ],
+    "rotate": true
+  },
+  "warning_system": {
+    "alert_if": "!flag.tamagotchi_silenced",
+    "loud_line_ids": [
+      "door_force_2",
+      "door_skate",
+      "window_score",
+      "window_pry",
+      "tv_on_loud",
+      "boom_on"
+    ],
+    "not_loud": [
+      "Sliding the magazine, fishing with the hanger, pulling the magazine, unlocking with the key, talking through the door, opening the closet, moving the Game Boy, unscrewing the Tamagotchi, taking batteries, playing the Walkman at low volume, rattling the blinds, hopping the skateboard in place."
+    ],
+    "on_loud_while_alert": [
+      "Play the action line first.",
+      "Increment warning_count (1, then 2, then 3).",
+      "Play the matching warning line. At 3, run cutscene warn_3_reset."
+    ],
+    "warnings": {
+      "1": {
+        "line": "warn_1"
+      },
+      "2": {
+        "line": "warn_2"
+      },
+      "3": {
+        "cutscene": "warn_3_reset"
+      }
+    },
+    "reset_rules": {
+      "if_magazine_under_door": {
+        "line": "warn_3_kick_mag",
+        "set_flags": {
+          "magazine_under_door": false,
+          "key_on_magazine": false
+        },
+        "add_items": [
+          "magazine"
+        ],
+        "keep_flags": [
+          "key_seen"
+        ]
+      },
+      "if_window_open": {
+        "line": "warn_3_window_sag",
+        "set_flags": {
+          "window_open": false
+        },
+        "keep_flags": [
+          "window_paint_scored"
+        ]
+      },
+      "never_confiscate_items": true,
+      "never_relock_if_already_unlocked": true,
+      "never_unpower_walkman": true,
+      "never_unsilence_tamagotchi": true,
+      "after": {
+        "set_flags": {
+          "warning_count": 1
+        },
+        "inc_flags": [
+          "reset_count"
+        ]
+      },
+      "no_game_over": true,
+      "no_dead_ends": true
+    },
+    "after_silenced": {
+      "increment_warnings": false,
+      "first_loud_line": "warn_safe",
+      "first_loud_flag": "warn_safe_played"
+    },
+    "ambient_phone": {
+      "lines_default": [
+        "phone_1",
+        "phone_2",
+        "phone_3"
+      ],
+      "lines_silenced": [
+        "phone_4"
+      ],
+      "play_on": "long look at door, or a quiet timer; never during a warning; duck under spoken lines"
+    }
+  },
+  "cutscenes": {
+    "intro": {
+      "play": "once on scene enter",
+      "set_flags_end": {
+        "intro_done": true
+      },
+      "end_alex_at_pct": {
+        "x": 48,
+        "y": 84
+      },
+      "beats": [
+        {
+          "stage": "Black. A lock clicks. A door slams."
+        },
+        {
+          "line": "intro_sib_1",
+          "audio": "muffled, already proud"
+        },
+        {
+          "stage": "Beep of a cordless phone being dialed. Footsteps settle just outside."
+        },
+        {
+          "line": "intro_sib_2",
+          "audio": "into the phone, fading"
+        },
+        {
+          "stage": "Fade in: morning light, the bedroom, the Tamagotchi chirping from the bed. Alex standing mid-rug."
+        },
+        {
+          "line": "intro_alex_1"
+        },
+        {
+          "stage": "The Tamagotchi beeps again."
+        },
+        {
+          "line": "intro_alex_2"
+        },
+        {
+          "ui": "Escape. Bring the Walkman."
+        }
+      ]
+    },
+    "exit_door": {
+      "requires": "flag.door_unlocked && flag.walkman_powered && has.walkman",
+      "fires_on": "USE door",
+      "beats": [
+        {
+          "stage": "Alex cracks the door. Sibling is in the hallway, back turned, cordless stretched toward the jack, mid-gossip."
+        },
+        {
+          "line": "exit_door_alex",
+          "audio": "whisper, smirk"
+        },
+        {
+          "stage": "He slips out, Walkman already on. Cut to black."
+        },
+        {
+          "goto": "scene2_backyard"
+        }
+      ]
+    },
+    "exit_window": {
+      "requires": "flag.window_open && flag.walkman_powered && has.walkman",
+      "fires_on": "USE window",
+      "beats": [
+        {
+          "stage": "Alex throws a leg over the already-open sill."
+        },
+        {
+          "line": "exit_win_alex_1"
+        },
+        {
+          "stage": "He drops into the side yard, a little less graceful than he hoped. Walkman on."
+        },
+        {
+          "line": "exit_win_alex_2"
+        },
+        {
+          "goto": "scene2_backyard"
+        }
+      ]
+    },
+    "warn_3_reset": {
+      "beats": [
+        {
+          "stage": "Footsteps slam up to the door. The knob rattles. Alex freezes."
+        },
+        {
+          "line": "warn_3_stay",
+          "if": "flag.reset_count == 0"
+        },
+        {
+          "line": "warn_3_repeat",
+          "if": "flag.reset_count >= 1"
+        },
+        {
+          "stage": "They kick the bottom of the door. Apply reset_rules from warning_system."
+        },
+        {
+          "line": "warn_3_kick_mag",
+          "if": "flag.magazine_under_door"
+        },
+        {
+          "line": "warn_3_window_sag",
+          "if": "flag.window_open"
+        },
+        {
+          "line": "warn_3_phone",
+          "if": "flag.reset_count == 0",
+          "stage_after": "already walking back, into the phone"
+        },
+        {
+          "stage": "Return control in-room. No fade to black if possible."
+        }
+      ]
+    }
+  },
+  "hints": {
+    "source": "pause / hint button; do not auto-fire",
+    "unlock_when_examined_any": true,
+    "puzzles": [
+      {
+        "id": "fish_the_key",
+        "name": "Fish the key",
+        "tells": [
+          "door",
+          "door_gap",
+          "magazine_world",
+          "closet"
+        ],
+        "rungs": [
+          "hint_key_1",
+          "hint_key_2",
+          "hint_key_3"
+        ]
+      },
+      {
+        "id": "power_walkman",
+        "name": "Power the Walkman",
+        "tells": [
+          "walkman_world",
+          "remote_world",
+          "desk",
+          "nightstand"
+        ],
+        "rungs": [
+          "hint_wm_1",
+          "hint_wm_2",
+          "hint_wm_3"
+        ]
+      },
+      {
+        "id": "silence_tamagotchi",
+        "name": "Silence the Tamagotchi",
+        "tells": [
+          "tamagotchi_world",
+          "bed",
+          "under_bed"
+        ],
+        "rungs": [
+          "hint_tama_1",
+          "hint_tama_2",
+          "hint_tama_3"
+        ]
+      },
+      {
+        "id": "window_exit",
+        "name": "Window exit",
+        "tells": [
+          "window",
+          "pizza_box",
+          "butter_knife_world"
+        ],
+        "rungs": [
+          "hint_win_1",
+          "hint_win_2",
+          "hint_win_3"
+        ]
+      }
+    ],
+    "ready_line": "hint_ready",
+    "none_line": "hint_none"
+  }
+}
