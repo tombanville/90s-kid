@@ -705,7 +705,13 @@ func _new_game() -> void:
 	alex_walking = false
 	_place_alex(_pct(ALEX_START))
 	_face("down")
-	_play(logic.cutscene_events("intro"))
+	# Coming straight from the cinematic (which already showed the lock-in), skip the
+	# "Black. A lock clicks." opener. Restarts later get the full in-game intro.
+	var intro_id := "intro"
+	if Engine.has_meta("intro_cinematic_seen") and logic.data.get("cutscenes", {}).has("intro_after_cinematic"):
+		intro_id = "intro_after_cinematic"
+		Engine.remove_meta("intro_cinematic_seen")
+	_play(logic.cutscene_events(intro_id))
 
 
 func _show_end() -> void:

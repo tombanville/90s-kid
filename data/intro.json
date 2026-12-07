@@ -1,0 +1,35 @@
+{
+  "_doc": "Cinematic intro timeline (SKG-6). Times in seconds, locked to music/final/90skid-intro-cue.ogg (128 bpm): title card on the crash at 11.25, setup section from 26.25, sibling creep from 56.25, key click 63.79 / turn 64.41, sting hit 66.29. Camera keys: [t, cx, cy, zoom]; cx/cy = view centre as 0-1 of the image, zoom 1.0 = image just covers 1280x800. Script: scene1-bedroom/intro.md.",
+  "duration": 73.0,
+  "music": {
+    "stream": "res://audio/intro_music.ogg",
+    "volume_db": -2.0,
+    "events": [
+      {"t": 0.0, "do": "play"},
+      {"t": 71.4, "do": "fadeout", "dur": 1.6}
+    ]
+  },
+  "shots": [
+    {"id": "house", "image": "res://art/intro/01_house.png", "in": 0.0, "out": 25.4, "fade_in": 2.5, "fade_out": 1.4,
+     "keys": [[0.0, 0.47, 0.55, 1.00], [11.25, 0.50, 0.52, 1.06], [17.0, 0.53, 0.50, 1.10], [25.4, 0.705, 0.43, 2.45]]},
+    {"id": "bed", "image": "res://art/intro/02_bed.png", "in": 24.0, "out": 41.6, "fade_in": 1.4, "fade_out": 1.1,
+     "keys": [[24.0, 0.57, 0.44, 1.32], [41.6, 0.50, 0.50, 1.04]]},
+    {"id": "room", "image": "res://art/intro/03_room_alex.png", "in": 40.5, "out": 57.0, "fade_in": 1.1, "fade_out": 1.2,
+     "keys": [[40.5, 0.38, 0.55, 1.24], [50.0, 0.52, 0.48, 1.12], [57.0, 0.53, 0.44, 1.26]]},
+    {"id": "hallway", "image": "res://art/intro/04_hallway.png", "in": 55.8, "out": 66.29, "fade_in": 1.2, "fade_out": 0.0,
+     "keys": [[55.8, 0.34, 0.50, 1.10], [63.6, 0.62, 0.46, 1.45], [66.29, 0.70, 0.42, 1.62]]},
+    {"id": "punchline", "image": "res://art/intro/03_room_alex.png", "in": 66.29, "out": 73.0, "fade_in": 0.0, "fade_out": 1.6,
+     "keys": [[66.29, 0.53, 0.40, 1.55], [73.0, 0.53, 0.42, 1.40]]}
+  ],
+  "title": {"image": "res://art/intro/title.png", "in": 11.0, "full": 11.4, "hold": 22.0, "out": 23.6},
+  "lines": [
+    {"t": 27.0, "end": 32.4, "speaker": "Alex", "text": "Saturday morning. No school, no chores, and side B of my best mixtape."},
+    {"t": 33.4, "end": 39.2, "speaker": "Alex", "text": "The guys are meeting at the town center at noon. I've got all morning."},
+    {"t": 42.6, "end": 47.8, "speaker": "Alex", "text": "The plan: Walkman. Bike. Town. Nobody gets hurt."},
+    {"t": 49.2, "end": 54.4, "speaker": "Alex", "text": "...And the batteries just died. Classic."},
+    {"t": 57.4, "end": 62.8, "speaker": "Sibling", "text": "(into the phone) Shh. Watch this. He's gonna freak."}
+  ],
+  "sfx": [
+    {"t": 64.25, "stream": "res://audio/lock_click.wav", "volume_db": -4.0, "caption": "CLICK!", "caption_t": 64.41, "caption_end": 66.29}
+  ]
+}

@@ -4196,6 +4196,47 @@
         }
       ]
     },
+    "intro_after_cinematic": {
+      "play": "once on scene enter, after the cinematic intro (scene1-bedroom/intro.md) has shown the lock-in",
+      "set_flags_end": {
+        "intro_done": true
+      },
+      "end_alex_at_pct": {
+        "x": 48,
+        "y": 84
+      },
+      "beats": [
+        {
+          "stage": "Footsteps stop right outside. A pleased little laugh through the door."
+        },
+        {
+          "line": "intro_sib_1",
+          "audio": "muffled, already proud"
+        },
+        {
+          "stage": "Beep of a cordless phone being dialed. Footsteps settle just outside."
+        },
+        {
+          "line": "intro_sib_2",
+          "audio": "into the phone, fading"
+        },
+        {
+          "stage": "Fade in: morning light, the bedroom, the Tamagotchi chirping from the bed. Alex standing mid-rug."
+        },
+        {
+          "line": "intro_alex_1"
+        },
+        {
+          "stage": "The Tamagotchi beeps again."
+        },
+        {
+          "line": "intro_alex_2"
+        },
+        {
+          "ui": "Escape. Bring the Walkman."
+        }
+      ]
+    },
     "exit_door": {
       "requires": "flag.door_unlocked && flag.walkman_powered && has.walkman",
       "fires_on": "USE door",
