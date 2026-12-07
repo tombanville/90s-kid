@@ -627,7 +627,7 @@ func _next_line() -> void:
 	var sp := String(q["speaker"])
 	dlg_speaker.text = sp
 	var col := Color(1, 0.85, 0.45)
-	if sp == "Sibling":
+	if sp == "Brother" or sp == "Sibling":
 		col = Color(1, 0.55, 0.55)
 	elif sp == "Hint":
 		col = Color(0.6, 0.9, 1)

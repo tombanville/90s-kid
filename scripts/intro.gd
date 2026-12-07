@@ -8,7 +8,7 @@ const GAME_SCENE := "res://main.tscn"
 const W := 1280.0
 const H := 800.0
 const SKIP_GUARD := 0.25  # ignore input this soon after boot (the web start tap)
-const SPEAKER_COLORS := {"Alex": Color(1.0, 0.96, 0.78), "Sibling": Color(1.0, 0.62, 0.82)}
+const SPEAKER_COLORS := {"Alex": Color(1.0, 0.96, 0.78), "Brother": Color(1.0, 0.62, 0.55)}
 
 signal finished(skipped: bool)
 

@@ -27,7 +27,7 @@
     {"t": 33.4, "end": 39.2, "speaker": "Alex", "text": "The guys are meeting at the town center at noon. I've got all morning."},
     {"t": 42.6, "end": 47.8, "speaker": "Alex", "text": "The plan: Walkman. Bike. Town. Nobody gets hurt."},
     {"t": 49.2, "end": 54.4, "speaker": "Alex", "text": "...And the batteries just died. Classic."},
-    {"t": 57.4, "end": 62.8, "speaker": "Sibling", "text": "(into the phone) Shh. Watch this. He's gonna freak."}
+    {"t": 57.4, "end": 62.8, "speaker": "Brother", "text": "(into the phone) Shh. Watch this. He's gonna freak."}
   ],
   "sfx": [
     {"t": 64.25, "stream": "res://audio/lock_click.wav", "volume_db": -4.0, "caption": "CLICK!", "caption_t": 64.41, "caption_end": 66.29}

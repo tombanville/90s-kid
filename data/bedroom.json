@@ -2925,18 +2925,18 @@
           "text": "Hey. Unlock the door."
         },
         {
-          "speaker": "Sibling",
+          "speaker": "Brother",
           "text": "Busy. Suffer."
         }
       ]
     },
     "door_talk_2": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "I said sit down."
     },
     "door_talk_3": {
       "speaker": "Alex",
-      "text": "They're gone. Emotionally, anyway."
+      "text": "He's gone. Emotionally, anyway."
     },
     "door_slide_mag": {
       "speaker": "Alex",
@@ -2980,7 +2980,7 @@
     },
     "gap_look_1": {
       "speaker": "Alex",
-      "text": "Hallway. Carpet. And a house key just sitting there. They dropped it. Of course they dropped it."
+      "text": "Hallway. Carpet. And a house key just sitting there. He dropped it. Of course he dropped it."
     },
     "gap_look_ready": {
       "speaker": "Alex",
@@ -3488,7 +3488,7 @@
     },
     "boom_look": {
       "speaker": "Alex",
-      "text": "Dual cassette, radio, one slightly chewed antenna, and enough volume to start a war with a sibling."
+      "text": "Dual cassette, radio, one slightly chewed antenna, and enough volume to start a war with a big brother."
     },
     "boom_on": {
       "beats": [
@@ -3596,7 +3596,7 @@
     },
     "shelf_look": {
       "speaker": "Alex",
-      "text": "Games, manuals, a couple of books I told people I read, and a VHS of something I'm not supposed to have. One box says 'for 2 players.' I have a sibling. That was a marketing mistake."
+      "text": "Games, manuals, a couple of books I told people I read, and a VHS of something I'm not supposed to have. One box says 'for 2 players.' I have a big brother. That was a marketing mistake."
     },
     "shelf_use": {
       "speaker": "Alex",
@@ -3899,19 +3899,19 @@
       "text": "If that worked, I'd be out of here already and also a wizard."
     },
     "warn_1": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "I can hear you in there! Don't even think about it."
     },
     "warn_2": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "I'm on the phone! If I have to come in there, you're gonna wish I left the door locked."
     },
     "warn_3_stay": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "Nice try. Stay put."
     },
     "warn_3_phone": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "Sorry. My little brother thinks he's in a movie."
     },
     "warn_3_kick_mag": {
@@ -3923,35 +3923,35 @@
       "text": "The sash sags shut. Rude."
     },
     "warn_3_repeat": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "Are you kidding me? Sit. Down."
     },
     "warn_safe": {
       "speaker": "Alex",
-      "text": "Not even a 'quit it.' They're really in it now."
+      "text": "Not even a 'quit it.' He's really in it now."
     },
     "phone_1": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "…no, he can't come. He's… busy. Yeah, busy."
     },
     "phone_2": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "…I didn't 'steal' the phone, I'm standing in the hallway…"
     },
     "phone_3": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "…the mall? Maybe later. I have to watch the door."
     },
     "phone_4": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "…wait, say that again."
     },
     "intro_sib_1": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "Have a great Saturday, dork!"
     },
     "intro_sib_2": {
-      "speaker": "Sibling",
+      "speaker": "Brother",
       "text": "No, I just locked him in. He's not going anywhere. What? Yeah, the little one. Hang on—"
     },
     "intro_alex_1": {
@@ -3976,7 +3976,7 @@
     },
     "hint_key_1": {
       "speaker": "Hint",
-      "text": "The door's locked, but that's a pretty fat gap at the bottom. And your sibling is not, historically, careful with keys."
+      "text": "The door's locked, but that's a pretty fat gap at the bottom. And your brother is not, historically, careful with keys."
     },
     "hint_key_2": {
       "speaker": "Hint",
@@ -4242,7 +4242,7 @@
       "fires_on": "USE door",
       "beats": [
         {
-          "stage": "Alex cracks the door. Sibling is in the hallway, back turned, cordless stretched toward the jack, mid-gossip."
+          "stage": "Alex cracks the door. His brother is in the hallway, back turned, cordless stretched toward the jack, mid-gossip."
         },
         {
           "line": "exit_door_alex",
